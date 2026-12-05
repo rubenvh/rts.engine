@@ -3,6 +3,8 @@
    [rts.domain.grid :refer [in-bounds? neighbours-of]]))
 
 (defn find-path [grid passable start-node goal]
+  ; TODO: this is simple Dijkstra breadth-first => finds shortest path in number of steps, 
+  ;       but disregarding terrain costs. We should replace it with A* at some point
   (loop [queue [start-node]
          visited #{start-node}
          parents {start-node nil}]
@@ -18,7 +20,7 @@
                  path []]
             (if (nil? node)
               (reverse path)
-              (recur (parents node) (conj path node)))) 
+              (recur (parents node) (conj path node))))
           (recur
            (into rest-queue neighbours)
            (into visited neighbours)
