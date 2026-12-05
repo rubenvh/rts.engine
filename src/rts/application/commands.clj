@@ -3,6 +3,7 @@
    [rts.domain.economy :refer [food-consumption yields]]
    [rts.domain.grid :refer [adjacent? in-bounds? terrain-at]]
    [rts.domain.state :refer [evolve]]
+   [rts.domain.terrain :refer [passable?]]
    [rts.domain.time :refer [day-passed? season-of]]))
 
 (defn require-unit [units unit-id]
@@ -39,7 +40,7 @@
                            {:error :out-of-bounds}
                            (not (adjacent? to (:position unit)))
                            {:error :too-far}
-                           (= :water (terrain-at grid to))
+                           (not (passable? (terrain-at grid to)))
                            {:error :impassable}
                            :else
                            [{:type :unit-moved

@@ -82,6 +82,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 33: `:food-consumed` (clamped at 0) on day completion; `day-passed?`; `rts.domain.economy` extracted.
 - Step 34: mouse selection — `pixel->tile`, `unit-at`, `on-click`, `{:game … :ui …}` app state, 30 fps with 1 Hz tick.
 - Step 35: right-click `:move-unit` — first human command through `handle`; `(or branches app-state)` fallback.
+- Step 36: terrain properties as data (`move-cost`); `passable?` derives from properties; validation is data-driven.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -130,6 +131,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Functions are values: pass `q/rect`/`q/ellipse` into your own higher-order helpers; beware the boolean-trap parameter.
 - `if-let` = `when-let` with an else; nil-returning `when` branches + one `(or … fallback)` replace repeated else clauses.
 - Commands-as-data: clock, mouse, and future AI all speak to the same `decide` — input is an adapter concern.
+- Data-driven rules (lookup tables) over conditionals — the domain grows via data edits, not code rewrites.
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.
