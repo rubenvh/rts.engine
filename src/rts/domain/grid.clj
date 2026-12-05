@@ -14,6 +14,13 @@
 (defn coords [width height]
   (for [y (range height), x (range width)] [x y]))
 
+(defn neighbours-of [pos]
+  (let [[x y] pos]
+    (->> (coords 3 3)
+         (map #(map dec %))
+         (map (fn [[offset-x offset-y]] [(+ x offset-x) (+ y offset-y)]))
+         (filter #(not= pos %)))))
+
 (def legend {\~ :water, \^ :forest, \. :grass})
 
 (defn parse-map [rows]

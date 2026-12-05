@@ -1,6 +1,7 @@
 (ns rts.domain.grid-test
 	(:require [clojure.test :refer [deftest is]]
-						[rts.domain.grid :refer [in-bounds? adjacent? terrain-at coords parse-map]]))
+           [rts.domain.grid :refer [adjacent? coords in-bounds? neighbours-of
+                                    parse-map terrain-at]]))
 
 (deftest parses-ascii-map
 	(is (= {:width 3 :height 2
@@ -30,3 +31,6 @@
 	(is (adjacent? [2 3] [1 2]))
 	(is (not (adjacent? [2 3] [4 5])))
 	(is (not (adjacent? [2 3] [2 3]))))
+
+(deftest checks-neighbours-of
+  (is (= [[2 2] [3 2] [4 2] [2 3] [4 3] [2 4] [3 4] [4 4]] (neighbours-of [3 3])) ))
