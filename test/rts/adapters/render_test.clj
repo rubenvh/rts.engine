@@ -74,6 +74,6 @@
 
 (deftest status-text-shows-food-day-and-season
   (is (= "food: 3 | day 26, autumn"
-         (status-text {:resources {:food 3} :time {:tick 250}})))
+         (status-text {:resources {:food 3} :time {:tick 250}} {:paused? false})))
   (is (= "food: 0 | day 801, spring"
-         (status-text {:resources {:food 0} :time {:tick 8000}}))))
+         (status-text {:resources {:food 0} :time {:tick 8000}} {:paused? false}))))

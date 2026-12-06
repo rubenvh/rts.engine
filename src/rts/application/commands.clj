@@ -44,19 +44,12 @@
       :move-unit (or (require-unit units unit-id)
                      (cond (not (in-bounds? to (:width grid) (:height grid)))
                            {:error :out-of-bounds}
-                           ;;  (not (adjacent? to (:position unit)))
-                           ;;  {:error :too-far}
-                           ;;  (not (passable? (terrain-at grid to)))
-                           ;;  {:error :impassable}
                            :else
                            (let [path (find-path grid #(passable? (terrain-at grid %)) (:position unit) to)]
                              (if (some? path) [{:type :unit-destination-calculated
                                                 :unit-id unit-id
                                                 :path (rest path)}]
                                  {:error :unreachable}))
-                           ;;  [{:type :unit-moved
-                           ;;    :unit-id unit-id
-                           ;;    :position to}]
                            ))
       :forage (or (require-unit units unit-id)
                   (cond (not= :forager (:type unit))

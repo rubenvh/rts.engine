@@ -34,22 +34,24 @@
         terrain-set (terrain palette)]
     (blend (season terrain-set) (next-season terrain-set) (season-progress half-season-ago))))
 
-(defn status-text [state]
+(defn status-text [state ui-state]
   (let [{:keys [resources]} state
         tick (get-in state [:time :tick] 0)]
-    (str "food: " (:food resources) " | day " (inc (day-of tick)) ", " (name (season-of tick)))))
+    (str "food: " (:food resources) " | day " (inc (day-of tick)) ", " (name (season-of tick))
+         (when (:paused? ui-state) " [PAUSED]"))))
 
 (defn pixel->tile [[x y]]
   [(quot x tile-size) (quot y tile-size)])
 
 (defn draw-bar [app-state]
-  (let [game-state (:game app-state)
+  (let [ui-state (:ui app-state)
+        game-state (:game app-state)
         {:keys [grid]} game-state
         {:keys [width height]} grid]
     (q/fill 0)
     (q/rect 0 (* height tile-size) (* width tile-size) status-bar-height)
     (q/fill 255)
-    (q/text (status-text game-state) 10 (+ 15 (* height tile-size)))))
+    (q/text (status-text game-state ui-state) 10 (+ 15 (* height tile-size)))))
 
 (defn draw-on-tile [draw-fn x y]
   (draw-fn (* x tile-size) (* y tile-size) tile-size tile-size))
@@ -74,7 +76,8 @@
         (q/stroke-weight 2)
         (draw-on-tile q/ellipse x y)
         (q/no-stroke)))
-    (draw-bar app-state)))
+    (draw-bar app-state)
+    (prn (count (:events app-state)) "events")))
 
 (defn on-click [app-state click-event]
   (let [{:keys [x y button]} click-event
@@ -96,15 +99,31 @@
   (q/ellipse-mode :corner)
   (q/frame-rate 30))
 
+(defn toggle-pause [app-state]
+  (update-in app-state [:ui :paused?] not))
+
+(defn tick-game [app-state]
+  (let [result (handle (:game app-state) {:cmd :tick})]
+    (if (:error result)
+      app-state
+      (-> app-state
+          (update :events into (:events result))
+          (assoc :game (:state result))))))
+
 (defn -main [& _]
   (let [{:keys [width height]} (:grid initial-state)]
     (q/sketch
      :title "rts.engine"
      :size [(* tile-size width) (+ (* tile-size height) status-bar-height)]
      :middleware [m/fun-mode]
-     :setup  (fn [] (setup) {:game initial-state :ui {}})
-     :update (fn [state] (if (zero? (mod (q/frame-count) 30))
-                           (update state :game #(:state (handle % {:cmd :tick})))
+     :setup  (fn [] (setup) {:game initial-state :ui {:paused? false}})
+     :update (fn [state] (if (and (zero? (mod (q/frame-count) 30))
+                                  (not (get-in state [:ui :paused?])))
+                           (tick-game state)
                            state))
      :draw draw-world
-     :mouse-pressed on-click)))
+     :mouse-pressed on-click
+     :key-pressed (fn [state _]
+                    (if (= (q/key-code) 32)  ; 32 is SPACE
+                      (toggle-pause state)
+                      state)))))
