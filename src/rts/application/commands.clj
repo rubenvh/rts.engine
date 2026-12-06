@@ -1,7 +1,8 @@
 (ns rts.application.commands
   (:require
    [rts.domain.economy :refer [food-consumption yields]]
-   [rts.domain.grid :refer [adjacent? in-bounds? terrain-at]]
+   [rts.domain.grid :refer [in-bounds? terrain-at]]
+   [rts.domain.pathfinding :refer [find-path]]
    [rts.domain.state :refer [evolve]]
    [rts.domain.terrain :refer [passable?]]
    [rts.domain.time :refer [day-passed? season-of]]))
@@ -38,14 +39,20 @@
       :move-unit (or (require-unit units unit-id)
                      (cond (not (in-bounds? to (:width grid) (:height grid)))
                            {:error :out-of-bounds}
-                           (not (adjacent? to (:position unit)))
-                           {:error :too-far}
-                           (not (passable? (terrain-at grid to)))
-                           {:error :impassable}
+                           ;;  (not (adjacent? to (:position unit)))
+                           ;;  {:error :too-far}
+                           ;;  (not (passable? (terrain-at grid to)))
+                           ;;  {:error :impassable}
                            :else
-                           [{:type :unit-moved
-                             :unit-id unit-id
-                             :position to}]))
+                           (let [path (find-path grid #(passable? (terrain-at grid %)) (:position unit) to)]
+                             (if (some? path) [{:type :unit-destination-calculated
+                                                :unit-id unit-id
+                                                :path (rest path)}]
+                                 {:error :unreachable}))
+                           ;;  [{:type :unit-moved
+                           ;;    :unit-id unit-id
+                           ;;    :position to}]
+                           ))
       :forage (or (require-unit units unit-id)
                   (cond (not= :forager (:type unit))
                         {:error :not-a-forager}

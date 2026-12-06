@@ -59,6 +59,20 @@
     (is (nil? (unit-at state [5 5])))
     (is (nil? (unit-at {} [2 3])))))
 
+(deftest evolves-unit-destination-calculated-event
+  (is (= {:units {1 {:type :worker :position [2 3] :path [[3 3] [4 3]]}}}
+         (evolve {:units {1 {:type :worker :position [2 3]}}}
+                 {:type :unit-destination-calculated
+                  :unit-id 1
+                  :path [[3 3] [4 3]]}))))
+
+(deftest unit-destination-calculated-overwrites-existing-path
+  (is (= {:units {1 {:type :worker :position [2 3] :path [[5 5] [6 5]]}}}
+         (evolve {:units {1 {:type :worker :position [2 3] :path [[3 3] [4 3]]}}}
+                 {:type :unit-destination-calculated
+                  :unit-id 1
+                  :path [[5 5] [6 5]]}))))
+
 (deftest replays-events-in-order
   (is (= {:units {1 {:type :worker :position [4 5]}}}
          (reduce evolve

@@ -6,6 +6,8 @@
     (update-in state [:time :tick] (fnil inc 0))
     :unit-spawned
     (assoc-in state [:units (:unit-id event)] {:type (:unit-type event) :position (:position event)})
+    :unit-destination-calculated
+    (assoc-in state [:units (:unit-id event) :path] (:path event))
     :unit-moved
     (assoc-in state [:units (:unit-id event) :position] (:position event))
     :food-gathered

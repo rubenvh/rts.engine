@@ -51,18 +51,26 @@
                       [:ui :selected])))))
 
 (deftest right-click-moves-the-selected-unit
-	(let [game {:grid {:width 6 :height 6}
+	(let [;; Fill grid so [5 3] is reachable, but [6 3] is off-map
+				game {:grid {:width 6 :height 6 
+					   :tiles {[0 0] :grass [1 0] :grass [2 0] :grass [3 0] :grass [4 0] :grass [5 0] :grass
+					           [0 1] :grass [1 1] :grass [2 1] :grass [3 1] :grass [4 1] :grass [5 1] :grass
+					           [0 2] :grass [1 2] :grass [2 2] :grass [3 2] :grass [4 2] :grass [5 2] :grass
+					           [0 3] :grass [1 3] :grass [2 3] :grass [3 3] :grass [4 3] :grass [5 3] :grass
+					           [0 4] :grass [1 4] :grass [2 4] :grass [3 4] :grass [4 4] :grass [5 4] :grass
+					           [0 5] :grass [1 5] :grass [2 5] :grass [3 5] :grass [4 5] :grass [5 5] :grass}}
     					:units {1 {:type :forager :position [2 3]}}}
     		state {:game game :ui {:selected 1}}]
     ;; adjacent tile [3 3] = pixels x 72-95, y 72-95
-    (is (= [3 3] (get-in (on-click state {:x 80 :y 80 :button :right})
-                      	 [:game :units 1 :position])))
+    (let [result (on-click state {:x 80 :y 80 :button :right})]
+      (is (some? (get-in result [:game :units 1 :path])))
+      (is (= [3 3] (first (get-in result [:game :units 1 :path])))))
     ;; nothing selected: nothing happens
     (is (= (assoc-in state [:ui :selected] nil)
     			 (on-click (assoc-in state [:ui :selected] nil)
     								 {:x 80 :y 80 :button :right})))
-    ;; rejected command (too far): state unchanged
-    (is (= state (on-click state {:x 130 :y 80 :button :right})))))
+    ;; out of bounds: state unchanged
+    (is (= state (on-click state {:x 200 :y 80 :button :right})))))
 
 (deftest status-text-shows-food-day-and-season
   (is (= "food: 3 | day 26, autumn"

@@ -18,17 +18,32 @@
 				 (handle {:units {}}
 								 {:cmd :forage :unit-id 99}))))
 
-(deftest decides-unit-moved-event
-	(is (= [{:type :unit-moved :unit-id 1 :position [3 4]}]
-				 (decide {:grid {:width 6 :height 6}
+(deftest decides-unit-destination-calculated-event
+	(let [result (decide {:grid {:width 6 :height 6 :tiles {[2 3] :grass [3 4] :grass}}
 								 :units {1 {:type :worker :position [2 3]}}}
-								 {:cmd :move-unit :unit-id 1 :to [3 4]}))))
+								 {:cmd :move-unit :unit-id 1 :to [3 4]})]
+		(is (= 1 (count result)))
+		(is (= :unit-destination-calculated (-> result first :type)))
+		(is (= 1 (-> result first :unit-id)))
+		(is (= [[3 4]] (vec (-> result first :path))))))
 
-(deftest rejects-move-beyond-one-tile
-	(is (= {:error :too-far}
-				 (decide {:grid {:width 6 :height 6}
+(deftest move-unit-calculates-path
+	(let [result (decide {:grid {:width 6 :height 6 :tiles {[2 3] :grass [3 3] :grass [4 4] :grass [3 4] :grass}}
 								 :units {1 {:type :worker :position [2 3]}}}
-								 {:cmd :move-unit :unit-id 1 :to [4 5]}))))
+								 {:cmd :move-unit :unit-id 1 :to [4 4]})]
+		(is (= 1 (count result)))
+		(is (= :unit-destination-calculated (-> result first :type)))
+		(is (= 1 (-> result first :unit-id)))
+		(let [path (vec (-> result first :path))]
+			(is (<= 2 (count path)))  ;; at least 2 steps
+			(is (= [4 4] (last path))))))
+
+(deftest rejects-move-to-unreachable-destination
+	(is (= {:error :unreachable}
+				 (decide {:grid {:width 6 :height 6 :tiles {[0 0] :grass [5 5] :grass
+														 [1 0] :water [1 1] :water [1 2] :water [1 3] :water [1 4] :water [1 5] :water}}
+								 :units {1 {:type :worker :position [0 0]}}}
+								 {:cmd :move-unit :unit-id 1 :to [5 5]}))))
 
 (deftest rejects-move-for-missing-unit
 	(is (= {:error :unit-not-found}
@@ -111,12 +126,6 @@
 		;; mid-day tick: no meal
 		(is (= [{:type :time-passed}]
 					 (decide (world (inc last-tick-of-day)) {:cmd :tick})))))
-
-(deftest rejects-move-into-water
-	(is (= {:error :impassable}
-				 (decide {:grid {:width 6 :height 6 :tiles {[3 3] :water}}
-								 :units {1 {:type :worker :position [2 3]}}}
-								 {:cmd :move-unit :unit-id 1 :to [3 3]}))))
 
 (deftest rejects-move-outside-grid
 	(is (= {:error :out-of-bounds}
