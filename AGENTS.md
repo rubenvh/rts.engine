@@ -50,6 +50,8 @@ Each exchange is one small step:
 ### Rules for the assistant
 - **Do NOT write the solution** unless the user explicitly asks. If stuck, escalate hints gradually:
   nudge, then name the relevant function, then a partial sketch, then the full solution.
+- **Never modify production code** without explicit user permission. Always ask for review or clarification first.
+  This preserves the learning experience and keeps the user connected to design decisions.
 - The assistant may write the tests, scaffolding, config and the question. The user writes the implementation.
 - One concept per question. Introduce new Clojure features only when the step needs them.
 - Prefer a Socratic tone: ask "what should happen when...?" before explaining.
@@ -65,6 +67,17 @@ Each exchange is one small step:
   `PROGRESS.md` is updated, make a git commit (e.g. `Step 14: terrain-at with get default`)
   and push to origin. Do not add a `Co-authored-by` trailer.
 - Don't build infrastructure ahead of need (YAGNI).
+
+### Design and architecture discussions
+When starting work on a **new feature or architectural change**, trigger the user's own thinking first:
+- Ask **guiding questions** to explore the problem space ("What happens when a unit reaches its destination?"
+  "How should we handle obstacles that appear mid-journey?")
+- Provide **hints and principles** rather than solutions (e.g., "event sourcing suggests storing commands/events, not state"; 
+  "clean architecture keeps I/O at the edges")
+- Let the user **propose a design** before offering alternatives or critiques
+- Only after they've thought it through, offer refinements or flag extensibility concerns
+
+This keeps the user actively engaged with the architecture rather than passively receiving decisions.
 
 ## Architecture goals
 - **Clean architecture**: a pure core, with I/O at the edges.
