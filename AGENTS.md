@@ -52,6 +52,12 @@ Each exchange is one small step:
   nudge, then name the relevant function, then a partial sketch, then the full solution.
 - **Never modify production code** without explicit user permission. Always ask for review or clarification first.
   This preserves the learning experience and keeps the user connected to design decisions.
+  - **Exception: bug fixes.** When I detect a bug in production code:
+    1. Write a **failing test first** that exposes the bug (I write the test)
+    2. Show the failing test and explain what it proves
+    3. **Ask explicitly**: "Should I implement the fix?"
+    4. Wait for your permission before modifying any `src/` files
+    5. Never auto-fix production code, even if I found the bug
 - The assistant may write the tests, scaffolding, config and the question. The user writes the implementation.
 - One concept per question. Introduce new Clojure features only when the step needs them.
 - Prefer a Socratic tone: ask "what should happen when...?" before explaining.
