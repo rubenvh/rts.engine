@@ -7,6 +7,7 @@
             [rts.domain.terrain-test]
             [rts.domain.time-test]
             [rts.domain.pathfinding-test]
+            [rts.domain.movement-test]
             [rts.domain.world-test]
             [rts.smoke-test]))
 

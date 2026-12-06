@@ -132,3 +132,16 @@
 				 (decide {:grid {:width 3 :height 2}
 								 :units {1 {:type :worker :position [2 1]}}}
 								 {:cmd :move-unit :unit-id 1 :to [3 1]}))))
+
+(deftest tick-moves-units-on-paths-and-forages-stationary-units
+	(let [state {:grid {:width 6 :height 6 :tiles {[0 0] :grass [1 0] :grass [2 3] :forest}}
+								 :units {1 {:id 1 :type :worker :position [0 0] :path [[1 0]]}
+												 2 {:id 2 :type :forager :position [2 3]}}
+								 :time {:tick 0}}
+				events (decide state {:cmd :tick})]
+		;; should emit: time-passed, unit-moved (unit 1), food-gathered (unit 2 on forest)
+		(is (some #(= :time-passed (:type %)) events))
+		(is (some #(and (= :unit-moved (:type %)) (= 1 (:unit-id %))) events))
+		(is (some #(= :food-gathered (:type %)) events))
+		;; unit 2 is stationary and on forest, so it forages
+		(is (not (some #(and (= :unit-moved (:type %)) (= 2 (:unit-id %))) events)))))

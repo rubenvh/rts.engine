@@ -2,6 +2,7 @@
   (:require
    [rts.domain.economy :refer [food-consumption yields]]
    [rts.domain.grid :refer [in-bounds? terrain-at]]
+   [rts.domain.movement :refer [step-unit-on-path]]
    [rts.domain.pathfinding :refer [find-path]]
    [rts.domain.state :refer [evolve]]
    [rts.domain.terrain :refer [passable?]]
@@ -17,14 +18,18 @@
         unit (units unit-id)]
     (case (:cmd command)
       :tick (let [tick (get-in state [:time :tick] 0)
+                  movements (mapcat #(step-unit-on-path % grid) (vals units))
                   gathered (->> (vals units)
                                 (filter #(and (= :forager (:type %))
-                                              (= :forest (terrain-at grid (:position %)))))
+                                              (= :forest (terrain-at grid (:position %)))
+                                              (empty? (:path %)) ; not moving
+                                              ))
                                 (map (fn [_] {:type :food-gathered :amount ((season-of tick) yields)}))
                                 (filter (comp pos? :amount)))
                   meals (when (and (day-passed? tick) (seq units))
                           [{:type :food-consumed :amount (food-consumption units)}])]
               (-> [{:type :time-passed}]
+                  (into movements)
                   (into gathered)
                   (into meals)))
       :spawn-unit (cond (contains? units unit-id)
