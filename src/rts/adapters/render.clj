@@ -2,6 +2,7 @@
   (:require [quil.core :as q]
             [quil.middleware :as m]
             [rts.application.commands :refer [handle]]
+            [rts.adapters.inspector :refer [start-inspector update-inspector]]
             [rts.domain.grid :refer [coords terrain-at]]
             [rts.domain.state :refer [unit-at]]
             [rts.domain.time :refer [day-of season-of season-progress
@@ -77,7 +78,7 @@
         (draw-on-tile q/ellipse x y)
         (q/no-stroke)))
     (draw-bar app-state)
-    (prn (count (:events app-state)) "events")))
+    (update-inspector (:game app-state) (:events app-state))))
 
 (defn on-click [app-state click-event]
   (let [{:keys [x y button]} click-event
@@ -111,6 +112,7 @@
           (assoc :game (:state result))))))
 
 (defn -main [& _]
+  (start-inspector)
   (let [{:keys [width height]} (:grid initial-state)]
     (q/sketch
      :title "rts.engine"
