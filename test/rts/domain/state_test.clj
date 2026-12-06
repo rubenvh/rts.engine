@@ -3,7 +3,7 @@
             [rts.domain.state :refer [evolve unit-at]]))
 
 (deftest evolves-unit-spawned-event
-  (is (= {:units {1 {:id 1 :type :worker :position [2 3]}}}
+  (is (= {:units {1 {:id 1 :type :worker :position [2 3] :path []}}}
          (evolve {:units {}}
                  {:type :unit-spawned
                   :unit-id 1
@@ -74,7 +74,7 @@
                   :path [[5 5] [6 5]]}))))
 
 (deftest replays-events-in-order
-  (is (= {:units {1 {:id 1 :type :worker :position [4 5]}}}
+  (is (= {:units {1 {:id 1 :type :worker :position [4 5] :path []}}}
          (reduce evolve
                  {:units {}}
                  [{:type :unit-spawned

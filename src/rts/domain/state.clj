@@ -5,11 +5,13 @@
     :time-passed
     (update-in state [:time :tick] (fnil inc 0))
     :unit-spawned
-    (assoc-in state [:units (:unit-id event)] {:id (:unit-id event) :type (:unit-type event) :position (:position event)})
+    (assoc-in state [:units (:unit-id event)] {:id (:unit-id event) :type (:unit-type event) :position (:position event) :path []})
     :unit-destination-calculated
     (assoc-in state [:units (:unit-id event) :path] (:path event))
     :unit-moved
-    (assoc-in state [:units (:unit-id event) :position] (:position event))
+    (cond-> state
+      true (assoc-in [:units (:unit-id event) :position] (:position event))
+      (contains? event :path) (assoc-in [:units (:unit-id event) :path] (:path event)))
     :food-gathered
     (update-in state [:resources :food] (fnil + 0) (:amount event))
     :food-consumed

@@ -3,8 +3,8 @@
    [rts.domain.grid :refer [parse-map]]))
 
 (def initial-state
-  {:units {1 {:type :forager :position [4 5]}
-           2 {:type :forager :position [6 5]}}
+  {:units {1 {:type :forager :position [4 5] :path []}
+           2 {:type :forager :position [6 5] :path []}}
    :resources {:food 0}
    :grid (parse-map ["~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
                      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"

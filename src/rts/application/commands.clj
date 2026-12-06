@@ -22,7 +22,7 @@
                   gathered (->> (vals units)
                                 (filter #(and (= :forager (:type %))
                                               (= :forest (terrain-at grid (:position %)))
-                                              (empty? (:path %)) ; not moving
+                                              (not (seq (:path %))) ; not moving
                                               ))
                                 (map (fn [_] {:type :food-gathered :amount ((season-of tick) yields)}))
                                 (filter (comp pos? :amount)))
