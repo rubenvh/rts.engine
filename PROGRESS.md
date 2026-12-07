@@ -20,6 +20,13 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 43 complete: pathfinding uses a persistent FIFO queue (`conj` enqueues,
+`peek` reads the front, `pop` dequeues), preserving breadth-first shortest paths.
+Neighbors are ordered orthogonally first, then diagonally. Rendering extracts
+`draw-unit` and `tile-center` to show the selected unit's path and destination.
+Initial world units now carry their ids; the sample map includes another island.
+Open follow-up: smooth movement and selection against displayed positions.
+
 Step 34 complete: mouse input, first interactive feature. Pure helpers `pixel->tile`
 (conversion-naming `foo->bar`), domain query `unit-at` (returns the *id* — ids are
 references, values are snapshots), `on-click` selects/deselects via `[:ui :selected]`.

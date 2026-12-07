@@ -16,10 +16,15 @@
 
 (defn neighbours-of [pos]
   (let [[x y] pos]
-    (->> (coords 3 3)
-         (map #(map dec %))
-         (map (fn [[offset-x offset-y]] [(+ x offset-x) (+ y offset-y)]))
-         (filter #(not= pos %)))))
+    ;; Return orthogonal neighbors first, then diagonal
+    [[x (dec y)]      ; up
+     [x (inc y)]      ; down
+     [(dec x) y]      ; left
+     [(inc x) y]      ; right
+     [(dec x) (dec y)] ; up-left
+     [(dec x) (inc y)] ; down-left
+     [(inc x) (dec y)] ; up-right
+     [(inc x) (inc y)]]))  ; down-right
 
 (def legend {\~ :water, \^ :forest, \. :grass})
 

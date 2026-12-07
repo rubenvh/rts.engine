@@ -33,4 +33,5 @@
 	(is (not (adjacent? [2 3] [2 3]))))
 
 (deftest checks-neighbours-of
-  (is (= [[2 2] [3 2] [4 2] [2 3] [4 3] [2 4] [3 4] [4 4]] (neighbours-of [3 3])) ))
+  (is (= [[3 2] [3 4] [2 3] [4 3] [2 2] [2 4] [4 2] [4 4]]
+         (neighbours-of [3 3]))))

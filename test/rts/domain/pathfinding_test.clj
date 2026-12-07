@@ -44,6 +44,19 @@
 			;; verify no water tiles in path
 			(is (every? #(not= :water (get tiles % :grass)) path)))))
 
+(deftest finds-direct-diagonal-path-first-quadrant
+	(let [grid {:width 10 :height 10}
+				;; all grass, no obstacles
+				passable (fn [pos] true)]
+		;; diagonal movement: from [5 5] to [7 3] (x+2, y-2)
+		(let [path (find-path grid passable [5 5] [7 3])]
+			(is (some? path) "Path should exist")
+			(is (= [5 5] (first path)) "Path starts at [5 5]")
+			(is (= [7 3] (last path)) "Path ends at [7 3]")
+			;; Two diagonal moves, including both endpoints.
+			(is (= 3 (count path))
+				(str "Expected 3 positions, got " (count path) ". Path: " path)))))
+
 (deftest returns-nil-when-goal-unreachable
 	(let [grid {:width 5 :height 5}
 				;; Create an island of grass at [0 0] surrounded by water

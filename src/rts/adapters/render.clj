@@ -44,6 +44,9 @@
 (defn pixel->tile [[x y]]
   [(quot x tile-size) (quot y tile-size)])
 
+(defn tile-center [x]
+  (+ (* x tile-size) (/ tile-size 2)))
+
 (defn draw-bar [app-state]
   (let [ui-state (:ui app-state)
         game-state (:game app-state)
@@ -57,6 +60,33 @@
 (defn draw-on-tile [draw-fn x y]
   (draw-fn (* x tile-size) (* y tile-size) tile-size tile-size))
 
+(defn draw-unit [unit app-state]
+  (let [[x y] (:position unit)
+        selected? (= (:id unit) (get-in app-state [:ui :selected]))]
+    (when (and selected? (seq (:path unit)))
+      (doseq [[[x1 y1] [x2 y2]] (partition 2 1 (cons [x y] (:path unit)))]
+        (q/stroke 125 125 125)
+        (q/stroke-weight 2)
+        (q/line  (tile-center x1) (tile-center y1)
+                 (tile-center x2) (tile-center y2)))
+      (let [[xn yn] (last (:path unit))]
+        (q/stroke 0 255 0)
+        (q/stroke-weight 2)
+        (q/ellipse-mode :center)
+        (q/ellipse (tile-center xn)
+                   (tile-center yn) 
+                   8 8)
+        (q/ellipse-mode :corner))
+      (q/no-stroke))
+    (q/fill 189 88 184)
+    (draw-on-tile q/ellipse x y)
+    (when selected?
+      (q/no-fill)
+      (q/stroke 255 255 0)        ; yellow outline
+      (q/stroke-weight 2)
+      (draw-on-tile q/ellipse x y)
+      (q/no-stroke))))
+
 (defn draw-world [app-state]
   (let [game-state (:game app-state)
         {:keys [units grid]} game-state
@@ -66,17 +96,9 @@
                   [r g b] (terrain-color t (get-in game-state [:time :tick] 0))]]
       (q/fill r g b)
       (draw-on-tile q/rect x y))
-    (q/fill 189 88 184)
-    (doseq [{:keys [position]} (vals units)
-            :let [[x y] position]]
-      (draw-on-tile q/ellipse x y))
-    (let [selected (get-in app-state [:ui :selected])]
-      (when-let [[x y] (get-in units [selected :position])]
-        (q/no-fill)
-        (q/stroke 255 255 0)        ; yellow outline
-        (q/stroke-weight 2)
-        (draw-on-tile q/ellipse x y)
-        (q/no-stroke)))
+
+    (doseq [unit (vals units)]
+      (draw-unit unit app-state))
     (draw-bar app-state)
     (update-inspector (:game app-state) (:events app-state))))
 
@@ -92,8 +114,6 @@
                        (assoc app-state :game (:state result)))))
           nil)
         app-state)))
-
-
 
 (defn setup []
   (q/no-stroke)
