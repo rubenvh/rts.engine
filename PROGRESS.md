@@ -20,6 +20,14 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 44 complete: pure render helper `(display-position unit animation progress)`
+reuses `blend` for position vectors, with destructured animation endpoints and a
+domain-position fallback when animation is nil. `blend` parameters were renamed
+from colors to values to reflect its general use. All 61 tests / 141 assertions pass.
+Design agreed: animate completed moves in UI state, independently of destination
+changes; drawing and selection will share the displayed position so units remain
+selectable mid-animation. Timing, pause behavior, and click integration come later.
+
 Step 43 complete: pathfinding uses a persistent FIFO queue (`conj` enqueues,
 `peek` reads the front, `pop` dequeues), preserving breadth-first shortest paths.
 Neighbors are ordered orthogonally first, then diagonally. Rendering extracts
@@ -90,6 +98,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 34: mouse selection — `pixel->tile`, `unit-at`, `on-click`, `{:game … :ui …}` app state, 30 fps with 1 Hz tick.
 - Step 35: right-click `:move-unit` — first human command through `handle`; `(or branches app-state)` fallback.
 - Step 36: terrain properties as data (`move-cost`); `passable?` derives from properties; validation is data-driven.
+- Step 44: `display-position` reuses vector interpolation for animation, falling back to the domain position without animation.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -139,6 +148,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - `if-let` = `when-let` with an else; nil-returning `when` branches + one `(or … fallback)` replace repeated else clauses.
 - Commands-as-data: clock, mouse, and future AI all speak to the same `decide` — input is an adapter concern.
 - Data-driven rules (lookup tables) over conditionals — the domain grows via data edits, not code rewrites.
+- Shape-based reuse: the same pure interpolation function works on RGB triples and position pairs.
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.

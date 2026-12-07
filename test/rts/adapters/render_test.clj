@@ -1,6 +1,6 @@
 (ns rts.adapters.render-test
   (:require [clojure.test :refer [deftest is]]
-            [rts.adapters.render :refer [blend on-click palette pixel->tile status-text terrain-color]]
+            [rts.adapters.render :refer [blend display-position on-click palette pixel->tile status-text terrain-color]]
             [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest terrain-colors-are-distinct-rgb-triples
@@ -28,6 +28,23 @@
   (is (= [20 40 60] (blend [10 20 30] [20 40 60] 1)))
   (is (= [15 30 45] (blend [10 20 30] [20 40 60] 1/2)))
   (is (= [10 80 50] (blend [0 100 40] [40 20 80] 1/4))))
+
+(deftest display-position-interpolates-the-active-segment
+  (let [unit {:id 1 :position [3 3] :path [[4 2]]}
+        animation {:from [2 3] :to [3 3]}]
+    (is (= [2 3] (display-position unit animation 0)))
+    (is (= [5/2 3] (display-position unit animation 1/2)))
+    (is (= [3 3] (display-position unit animation 1))))
+  (is (= [15/4 9/4]
+         (display-position {:id 1 :position [3 3]}
+                           {:from [4 2] :to [3 3]}
+                           1/4))))
+
+(deftest display-position-without-animation-uses-domain-position
+  (is (= [3 3]
+         (display-position {:id 1 :position [3 3] :path [[4 2]]}
+                           nil
+                           1/2))))
 
 (deftest converts-pixel-to-tile-coordinates
   ;; tile-size is 24: a tile spans pixels 0-23, 24-47, ...

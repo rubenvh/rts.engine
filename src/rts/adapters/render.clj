@@ -25,8 +25,8 @@
                       :autumn [90 110 140]
                       :winter [170 200 225]}})
 
-(defn blend [color1 color2 ratio]
-  (mapv (fn [a b] (+ a (* ratio (- b a)))) color1 color2))
+(defn blend [values1 values2 ratio]
+  (mapv (fn [a b] (+ a (* ratio (- b a)))) values1 values2))
 
 (defn terrain-color [terrain tick]
   (let [half-season-ago (mod (- tick (quot ticks-per-season 2)) ticks-per-year)
@@ -46,6 +46,13 @@
 
 (defn tile-center [x]
   (+ (* x tile-size) (/ tile-size 2)))
+
+(defn display-position [unit animation progress]
+  (if (nil? animation)
+    (:position unit)
+    (let [{:keys [from to]} animation]
+      (blend from to progress))))
+
 
 (defn draw-bar [app-state]
   (let [ui-state (:ui app-state)
@@ -74,7 +81,7 @@
         (q/stroke-weight 2)
         (q/ellipse-mode :center)
         (q/ellipse (tile-center xn)
-                   (tile-center yn) 
+                   (tile-center yn)
                    8 8)
         (q/ellipse-mode :corner))
       (q/no-stroke))
