@@ -104,7 +104,7 @@
 (deftest left-click-selects-and-deselects
   (let [state {:game {:units {1 {:type :forager :position [2 3]}
                               7 {:type :hunter :position [0 0]}}}
-               :ui {}}]
+               :ui {:frames-since-tick 0}}]
     ;; tile [2 3] spans pixels x 48-71, y 72-95
     (is (= 1 (get-in (on-click state {:x 50 :y 80 :button :left})
                      [:ui :selected])))
@@ -113,6 +113,16 @@
     ;; empty ground: deselect
     (is (nil? (get-in (on-click (assoc-in state [:ui :selected] 1)
                                 {:x 120 :y 120 :button :left})
+                      [:ui :selected])))))
+
+(deftest left-click-selects-unit-at-its-animated-position
+  (let [state {:game {:units {1 {:id 1 :type :hunter :position [3 3]}}}
+               :ui {:frames-since-tick 15
+                    :animations {1 {:from [2 3] :to [3 3]}}}}]
+    (is (= 1 (get-in (on-click state {:x 64 :y 84 :button :left})
+                     [:ui :selected])))
+    (is (nil? (get-in (on-click (assoc-in state [:ui :selected] 1)
+                                {:x 90 :y 84 :button :left})
                       [:ui :selected])))))
 
 (deftest right-click-moves-the-selected-unit

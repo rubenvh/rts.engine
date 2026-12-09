@@ -16,16 +16,113 @@
 
 (when-let [requires (resolve 'clojure.main/repl-requires)] (clojure.core/apply clojure.core/require @requires))
 clj꞉user꞉> 
-(defn unit-at [state pos]
-  (let [{:keys [units]} state]
-    (:unit-id (some #(when (= pos (:position %)) %) (vals units)))))
-clj꞉rts.domain.state꞉>  (unit-at {:units {1 {:position [0 0]}}} [0 1])
+(def initial-state
+  {:units {1 {:id 1 :type :forager :position [4 5] :path []}
+           2 {:id 2 :type :forager :position [6 5] :path []}}
+   :resources {:food 0}
+   :grid (parse-map ["~~~~~~~~~~~~~~~~~~~~~~~~~~~~...^^.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+                     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+                     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+                     "~~~........~~~~~~~~~~~~~~.......~~~~~~~~....................~~~~~~"
+                     "~~.......~~~~~~~~~~~~~~~~........~~~~~~..........................."
+                     "~.....^....~~~~~~~~~~~~~..........~~~~.......~~~~~~^^^^..........."
+                     "~~....^^....~~~~~~~~...............~..........~~~~~~~~~^^^^^......"
+                     "~~~....^....~~~~~..................~.............~~~~~~~^^^......."
+                     "~...........~~~~...................~.............~~~~~^^^^^^^^...."
+                     "~.....^.............................~~...........~~~~~^^^.^^^^^^.."
+                     "....^^^...............................~~..........~~^^^^^^^^......"
+                     "....^^^^^...^^^^^^^^^...................~........^^^.^^^^^........"
+                     "....^^..^^....^^^^^^^^...................~.........^^^^^^^^^^....."
+                     "........^^^^^..^^^^^.....................~...........^^^^^........"
+                     "......^^.^^^^^...^^.^..^..^^.............~.........^^^.........~~~"
+                     "....^^^^...^^^^^^^..^^^................~~.......^^^^^^.....~~~~~~~"
+                     "..........^^^^^^^^^^^^^^^............~~...........^^...~~~~~~~~~~~"
+                     "...........^^^^^^...................~.........^^^^^......~~~~~~~~~"
+                     "~...............^^^^^...............~...........^^^^.......~~~~~~~"
+                     "~~..................................~~...........^^..........~~~~~"
+                     "~~~~..................................~~.......................~~~"
+                     "~~~~~~~~~~..............................~~....~~~~~..............."
+                     "~~~~~~~............^^^^^^.................~~~~.....~~~~..........."
+                     "~~~~~~~~~............^^^^^^............................~~~........"
+                     "~~~~..........^^^^^..^^^^^^^^^^^^^^^^^....^^^^^^^^^^......~......."
+                     "~~~~~~.....^^^...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^.......~......"])})
+clj꞉rts.domain.world꞉> 
+(defn unit-animations [old-state new-state] 
+  (let [old-units (:units old-state)
+        new-units (:units new-state)]
+    (->> new-units
+         (filter (fn [[k _]] (contains? old-units k)))
+         (map (fn [[k v]] {:new v :old (get k old-units)}))
+         (filter (fn [{:keys [new old]} ] (not= (:position old) (:position new))))
+         )))
+clj꞉rts.adapters.animation꞉> (unit-animations rts.domain.world/initial-state rts.domain.world/initial-state)
 
 ; Results are configured to appear in the Output Terminal and Output Sidebar.
 ; To reveal the output, use the command:
 ; > Calva: Show/Open the result output destination
-clj꞉rts.domain.state꞉>  (unit-at)
-(defn unit-at [state pos]
-  (let [{:keys [units]} state]
-    (first (some #(when (= pos (:position (second %))) %) units))))
-clj꞉rts.domain.state꞉> state
+clj꞉rts.adapters.animation꞉> 
+(defn unit-animations [old-state new-state] 
+  (let [old-units (:units old-state)
+        new-units (:units new-state)]
+    (->> new-units
+         (filter (fn [[k _]] (contains? old-units k)))
+         (map (fn [[k v]] {:new v :old (get old-units k)}))
+         (filter (fn [{:keys [new old]} ] (not= (:position old) (:position new))))
+         )))
+clj꞉rts.adapters.animation꞉>  (unit-animations initial-state new-state)
+(defn unit-animations [old-state new-state] 
+  (let [old-units (:units old-state)
+        new-units (:units new-state)]
+    (->> new-units
+         (filter (fn [[k _]] (contains? old-units k)))
+         (map (fn [[k v]] {:new v :old (get old-units k)}))
+         (filter (fn [{:keys [new old]} ] (not= (:position old) (:position new))))
+         )))
+clj꞉rts.adapters.animation꞉> (unit-animations initial-state new-state)
+(defn unit-animations [old-state new-state] 
+  (let [old-units (:units old-state)
+        new-units (:units new-state)]
+    (->> new-units
+         (filter (fn [[k _]] (contains? old-units k)))
+         (map (fn [[k v]] {:new v :old (get old-units k)}))
+         (filter (fn [{:keys [new old]} ] (not= (:position old) (:position new))))
+         (map (fn [{:keys [new old]}] (let [from (:position old)
+                                            to (:position new)] {:from from :to to })))
+                )))
+clj꞉rts.adapters.animation꞉> (unit-animations initial-state new-state)
+(defn unit-animations [old-state new-state] 
+  (let [old-units (:units old-state)
+        new-units (:units new-state)]
+    (->> new-units
+         (filter (fn [[k _]] (contains? old-units k)))
+         (map (fn [[k v]] {:new v :old (get old-units k)}))
+         (filter (fn [{:keys [new old]} ] (not= (:position old) (:position new))))
+         (map (fn [{:keys [new old]}] (let [from (:position old)
+                                            to (:position new)] 
+                                        (hash-map (:id new) {:from from :to to}))))
+                )))
+clj꞉rts.adapters.animation꞉> (unit-animations initial-state new-state)
+(defn unit-animations [old-state new-state] 
+  (let [old-units (:units old-state)
+        new-units (:units new-state)]
+    (->> new-units
+         (filter (fn [[k _]] (contains? old-units k)))
+         (map (fn [[k v]] {:new v :old (get old-units k)}))
+         (filter (fn [{:keys [new old]} ] (not= (:position old) (:position new))))
+         (map (fn [{:keys [new old]}] (let [from (:position old)
+                                            to (:position new)] 
+                                        (hash-map (:id new) {:from from :to to}))))
+         (into {}))))
+clj꞉rts.adapters.animation꞉>  (unit-animations initial-state new-state)
+unit-animations
+clj꞉rts.adapters.animation꞉> 
+(defn unit-animations [old-state new-state]
+  (let [old-units (:units old-state)]
+    (into {}
+          (for [[id unit] (:units new-state)
+                :when (contains? old-units id)
+                :let [from  (:position (get old-units id))
+                      to (:position unit)]
+                :when (not= from to)]
+            [id {:from from :to to}]))))
+clj꞉rts.adapters.animation꞉> (- [2 3] [1 1])

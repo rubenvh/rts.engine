@@ -45,6 +45,8 @@
 
 (defn pixel->tile [[x y]]
   [(quot x tile-size) (quot y tile-size)])
+(defn tile->pixel [[x y]]
+  [(* x tile-size) (* y tile-size)])
 
 (defn tile-center [x]
   (+ (* x tile-size) (/ tile-size 2)))
@@ -72,8 +74,7 @@
 (defn draw-unit [unit app-state]
   (let [{:keys [frames-since-tick animations]} (:ui app-state)
         [x y] (display-position unit (get animations (:id unit)) (/ frames-since-tick frames-per-tick))
-        selected? (= (:id unit) (get-in app-state [:ui :selected]))
-        ]
+        selected? (= (:id unit) (get-in app-state [:ui :selected]))]
     (when (and selected? (seq (:path unit)))
       (doseq [[[x1 y1] [x2 y2]] (partition 2 1 (cons [x y] (:path unit)))]
         (q/stroke 125 125 125)
@@ -117,7 +118,14 @@
   (let [{:keys [x y button]} click-event
         tile (pixel->tile [x y])]
     (or (case button
-          :left (let [unit-id (unit-at (:game app-state) tile)]
+          :left (let [{:keys [frames-since-tick animations]} (:ui app-state)
+                      progress (/ frames-since-tick frames-per-tick)
+                      units (get-in app-state [:game :units])
+                      [unit-id _] (first (filter (fn [[unit-id unit]]
+                                                   (let [animation (get animations unit-id)
+                                                         [tx ty] (tile->pixel (display-position unit animation progress))]
+                                                     (and (>= x tx) (< x (+ tx tile-size))
+                                                          (>= y ty) (< y (+ ty tile-size)))))  units))]
                   (assoc-in app-state [:ui :selected] unit-id))
           :right (when-let [selected (get-in app-state [:ui :selected])]
                    (let [result (handle (:game app-state) {:cmd :move-unit :unit-id selected :to tile})]
@@ -161,9 +169,9 @@
      :middleware [m/fun-mode]
      :setup  (fn [] (setup) {:game initial-state :ui {:paused? false :frames-since-tick 0}})
      :update advance-frame
-    :draw draw-world
-    :mouse-pressed on-click
-    :key-pressed (fn [state _]
-                   (if (= (q/key-code) 32)  ; 32 is SPACE
-                     (toggle-pause state)
-                     state)))))
+     :draw draw-world
+     :mouse-pressed on-click
+     :key-pressed (fn [state _]
+                    (if (= (q/key-code) 32)  ; 32 is SPACE
+                      (toggle-pause state)
+                      state)))))

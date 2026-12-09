@@ -20,6 +20,12 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 48 complete: left-click hit-tests each unit's displayed rectangular bounds,
+using the unit map key for selection. Tests cover selection mid-animation,
+clicking beyond its bounds, stationary selection, and deselection.
+All 65 tests / 152 assertions pass. Open question: selection priority when
+animated units overlap.
+
 Step 47 complete: `draw-unit` uses `display-position` for the unit, its selection
 outline and the start of its path. Progress is `:frames-since-tick` divided by 30.
 All 64 tests / 150 assertions pass. Selection hit-testing remains a later step.
@@ -117,6 +123,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 45: `unit-animations` compares immutable snapshots and `into {}` collects the results into a map.
 - Step 46: `advance-frame` tracks unpaused frames and ticks at the 30-frame boundary.
 - Step 47: `draw-unit` uses the UI animation and frame progress to draw interpolated positions.
+- Step 48: select units by hit-testing their interpolated UI positions.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -170,6 +177,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - `map` produces a sequence; `into {}` collects its map entries into a single map.
 - `mod` wraps a frame counter at the tick boundary; keep the counter unchanged while paused.
 - Integer division with `/` produces an exact ratio for animation progress.
+- Half-open bounds (`start <= coordinate < end`) avoid including a neighboring tile's boundary.
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.
