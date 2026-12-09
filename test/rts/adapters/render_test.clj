@@ -1,6 +1,8 @@
 (ns rts.adapters.render-test
   (:require [clojure.test :refer [deftest is]]
-            [rts.adapters.render :refer [advance-frame blend display-position on-click palette pixel->tile status-text terrain-color tick-game]]
+            [quil.core :as q]
+            [rts.adapters.render :as render
+             :refer [advance-frame blend display-position on-click palette pixel->tile status-text terrain-color tick-game]]
             [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest terrain-colors-are-distinct-rgb-triples
@@ -76,6 +78,21 @@
     (is (= 29 (get-in before-tick [:ui :frames-since-tick])))
     (is (= 1 (get-in after-tick [:game :time :tick])))
     (is (= 0 (get-in after-tick [:ui :frames-since-tick])))))
+
+(deftest draws-selected-unit-at-its-animated-position
+  (let [unit {:id 1 :position [3 3] :path []}
+        app-state {:ui {:selected 1
+                        :frames-since-tick 15
+                        :animations {1 {:from [2 3] :to [3 3]}}}}
+        drawn-positions (atom [])]
+    (with-redefs [q/fill (fn [& _])
+                  q/no-fill (fn [])
+                  q/stroke (fn [& _])
+                  q/stroke-weight (fn [& _])
+                  q/no-stroke (fn [])
+                  render/draw-on-tile (fn [_ x y] (swap! drawn-positions conj [x y]))]
+      (render/draw-unit unit app-state))
+    (is (= [[5/2 3] [5/2 3]] @drawn-positions))))
 
 (deftest converts-pixel-to-tile-coordinates
   ;; tile-size is 24: a tile spans pixels 0-23, 24-47, ...

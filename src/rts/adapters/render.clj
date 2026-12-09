@@ -12,6 +12,7 @@
 
 (def tile-size 24)
 (def status-bar-height 20)
+(def frames-per-tick 30)
 
 (def palette {:grass {:spring [120 200 80]
                       :summer [90 160 60]
@@ -69,8 +70,10 @@
   (draw-fn (* x tile-size) (* y tile-size) tile-size tile-size))
 
 (defn draw-unit [unit app-state]
-  (let [[x y] (:position unit)
-        selected? (= (:id unit) (get-in app-state [:ui :selected]))]
+  (let [{:keys [frames-since-tick animations]} (:ui app-state)
+        [x y] (display-position unit (get animations (:id unit)) (/ frames-since-tick frames-per-tick))
+        selected? (= (:id unit) (get-in app-state [:ui :selected]))
+        ]
     (when (and selected? (seq (:path unit)))
       (doseq [[[x1 y1] [x2 y2]] (partition 2 1 (cons [x y] (:path unit)))]
         (q/stroke 125 125 125)
@@ -143,7 +146,7 @@
 (defn advance-frame [app-state]
   (if  (get-in app-state [:ui :paused?])
     app-state
-    (let [advanced-state (update-in app-state [:ui :frames-since-tick] #(mod (inc %) 30))
+    (let [advanced-state (update-in app-state [:ui :frames-since-tick] #(mod (inc %) frames-per-tick))
           frame (get-in advanced-state [:ui :frames-since-tick])]
       (if (= frame 0)
         (tick-game advanced-state)

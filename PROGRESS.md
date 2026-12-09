@@ -20,6 +20,10 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 47 complete: `draw-unit` uses `display-position` for the unit, its selection
+outline and the start of its path. Progress is `:frames-since-tick` divided by 30.
+All 64 tests / 150 assertions pass. Selection hit-testing remains a later step.
+
 Step 46 complete: pure `(advance-frame app-state)` advances `:frames-since-tick`
 while unpaused, resets it at 30 and invokes `tick-game`; paused frames keep the
 state unchanged. The sketch initializes the counter and uses `advance-frame`
@@ -112,6 +116,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 44: `display-position` reuses vector interpolation for animation, falling back to the domain position without animation.
 - Step 45: `unit-animations` compares immutable snapshots and `into {}` collects the results into a map.
 - Step 46: `advance-frame` tracks unpaused frames and ticks at the 30-frame boundary.
+- Step 47: `draw-unit` uses the UI animation and frame progress to draw interpolated positions.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -164,6 +169,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Shape-based reuse: the same pure interpolation function works on RGB triples and position pairs.
 - `map` produces a sequence; `into {}` collects its map entries into a single map.
 - `mod` wraps a frame counter at the tick boundary; keep the counter unchanged while paused.
+- Integer division with `/` produces an exact ratio for animation progress.
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.
