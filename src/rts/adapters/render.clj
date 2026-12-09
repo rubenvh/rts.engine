@@ -140,6 +140,15 @@
           (update :events into (:events result))
           (assoc :game (:state result))))))
 
+(defn advance-frame [app-state]
+  (if  (get-in app-state [:ui :paused?])
+    app-state
+    (let [advanced-state (update-in app-state [:ui :frames-since-tick] #(mod (inc %) 30))
+          frame (get-in advanced-state [:ui :frames-since-tick])]
+      (if (= frame 0)
+        (tick-game advanced-state)
+        advanced-state))))
+
 (defn -main [& _]
   (start-inspector)
   (let [{:keys [width height]} (:grid initial-state)]
@@ -147,14 +156,11 @@
      :title "rts.engine"
      :size [(* tile-size width) (+ (* tile-size height) status-bar-height)]
      :middleware [m/fun-mode]
-     :setup  (fn [] (setup) {:game initial-state :ui {:paused? false}})
-     :update (fn [state] (if (and (zero? (mod (q/frame-count) 30))
-                                  (not (get-in state [:ui :paused?])))
-                           (tick-game state)
-                           state))
-     :draw draw-world
-     :mouse-pressed on-click
-     :key-pressed (fn [state _]
-                    (if (= (q/key-code) 32)  ; 32 is SPACE
-                      (toggle-pause state)
-                      state)))))
+     :setup  (fn [] (setup) {:game initial-state :ui {:paused? false :frames-since-tick 0}})
+     :update advance-frame
+    :draw draw-world
+    :mouse-pressed on-click
+    :key-pressed (fn [state _]
+                   (if (= (q/key-code) 32)  ; 32 is SPACE
+                     (toggle-pause state)
+                     state)))))

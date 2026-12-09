@@ -1,6 +1,6 @@
 (ns rts.adapters.render-test
   (:require [clojure.test :refer [deftest is]]
-            [rts.adapters.render :refer [blend display-position on-click palette pixel->tile status-text terrain-color tick-game]]
+            [rts.adapters.render :refer [advance-frame blend display-position on-click palette pixel->tile status-text terrain-color tick-game]]
             [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest terrain-colors-are-distinct-rgb-triples
@@ -59,6 +59,23 @@
            (get-in after-tick [:ui :animations])))
     (is (= {}
            (get-in (tick-game after-tick) [:ui :animations])))))
+
+(deftest advancing-frames-respects-pause-and-tick-boundary
+  (let [app-state {:game {:grid {:width 3 :height 2}
+                          :time {:tick 0}
+                          :units {}}
+                   :events []
+                   :ui {:paused? false :frames-since-tick 0}}
+        after-one (advance-frame app-state)
+        paused (assoc-in after-one [:ui :paused?] true)
+        before-tick (nth (iterate advance-frame app-state) 29)
+        after-tick (advance-frame before-tick)]
+    (is (= 1 (get-in after-one [:ui :frames-since-tick])))
+    (is (= paused (advance-frame paused)))
+    (is (= 0 (get-in before-tick [:game :time :tick])))
+    (is (= 29 (get-in before-tick [:ui :frames-since-tick])))
+    (is (= 1 (get-in after-tick [:game :time :tick])))
+    (is (= 0 (get-in after-tick [:ui :frames-since-tick])))))
 
 (deftest converts-pixel-to-tile-coordinates
   ;; tile-size is 24: a tile spans pixels 0-23, 24-47, ...
