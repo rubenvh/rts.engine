@@ -1,6 +1,6 @@
 (ns rts.adapters.render-test
   (:require [clojure.test :refer [deftest is]]
-            [rts.adapters.render :refer [blend display-position on-click palette pixel->tile status-text terrain-color]]
+            [rts.adapters.render :refer [blend display-position on-click palette pixel->tile status-text terrain-color tick-game]]
             [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest terrain-colors-are-distinct-rgb-triples
@@ -45,6 +45,20 @@
          (display-position {:id 1 :position [3 3] :path [[4 2]]}
                            nil
                            1/2))))
+
+(deftest ticking-records-only-current-movement-animations
+  (let [app-state {:game {:grid {:width 3 :height 2}
+                          :time {:tick 0}
+                          :units {1 {:id 1 :type :hunter :position [0 0] :path [[1 0]]}
+                                  2 {:id 2 :type :hunter :position [2 1] :path []}}}
+                   :events []
+                   :ui {:selected 1
+                        :animations {2 {:from [1 1] :to [2 1]}}}}
+        after-tick (tick-game app-state)]
+    (is (= {1 {:from [0 0] :to [1 0]}}
+           (get-in after-tick [:ui :animations])))
+    (is (= {}
+           (get-in (tick-game after-tick) [:ui :animations])))))
 
 (deftest converts-pixel-to-tile-coordinates
   ;; tile-size is 24: a tile spans pixels 0-23, 24-47, ...

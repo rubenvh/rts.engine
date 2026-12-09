@@ -1,8 +1,9 @@
 (ns rts.adapters.render
   (:require [quil.core :as q]
             [quil.middleware :as m]
-            [rts.application.commands :refer [handle]]
+            [rts.adapters.animation :refer [unit-animations]]
             [rts.adapters.inspector :refer [start-inspector update-inspector]]
+            [rts.application.commands :refer [handle]]
             [rts.domain.grid :refer [coords terrain-at]]
             [rts.domain.state :refer [unit-at]]
             [rts.domain.time :refer [day-of season-of season-progress
@@ -135,6 +136,7 @@
     (if (:error result)
       app-state
       (-> app-state
+          (assoc-in [:ui :animations] (unit-animations (:game app-state) (:state result)))
           (update :events into (:events result))
           (assoc :game (:state result))))))
 

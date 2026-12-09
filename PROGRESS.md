@@ -20,6 +20,11 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 45 complete: `unit-animations` compares old and new unit positions, collecting
+changed positions into a map with `into {}`. `tick-game` replaces UI animations
+each successful tick, clearing stale entries. All 62 tests / 143 assertions pass.
+Open follow-up: animation timing, drawing, and selection against displayed positions.
+
 Step 44 complete: pure render helper `(display-position unit animation progress)`
 reuses `blend` for position vectors, with destructured animation endpoints and a
 domain-position fallback when animation is nil. `blend` parameters were renamed
@@ -99,6 +104,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 35: right-click `:move-unit` — first human command through `handle`; `(or branches app-state)` fallback.
 - Step 36: terrain properties as data (`move-cost`); `passable?` derives from properties; validation is data-driven.
 - Step 44: `display-position` reuses vector interpolation for animation, falling back to the domain position without animation.
+- Step 45: `unit-animations` compares immutable snapshots and `into {}` collects the results into a map.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -149,6 +155,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Commands-as-data: clock, mouse, and future AI all speak to the same `decide` — input is an adapter concern.
 - Data-driven rules (lookup tables) over conditionals — the domain grows via data edits, not code rewrites.
 - Shape-based reuse: the same pure interpolation function works on RGB triples and position pairs.
+- `map` produces a sequence; `into {}` collects its map entries into a single map.
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.
