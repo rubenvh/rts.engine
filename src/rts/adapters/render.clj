@@ -134,6 +134,9 @@
     (draw-bar app-state)
     (update-inspector (:game app-state) (:events app-state))))
 
+(defn handle-move-error [tile app-state]
+  (assoc-in app-state [:ui :rejected-move] {:tile tile :frames-remaining 30}))
+
 (defn on-click [app-state click-event]
   (let [{:keys [x y button]} click-event
         tile (pixel->tile [x y])]
@@ -142,7 +145,8 @@
                   (assoc-in app-state [:ui :selected] (:id unit)))
           :right (when-let [selected (get-in app-state [:ui :selected])]
                    (let [result (handle (:game app-state) {:cmd :move-unit :unit-id selected :to tile})]
-                     (when-not (:error result)
+                     (if (:error result)
+                       (handle-move-error tile app-state)
                        (assoc app-state :game (:state result)))))
           nil)
         app-state)))

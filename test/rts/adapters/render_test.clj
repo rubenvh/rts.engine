@@ -144,8 +144,20 @@
     (is (= (assoc-in state [:ui :selected] nil)
     			 (on-click (assoc-in state [:ui :selected] nil)
     								 {:x 80 :y 80 :button :right})))
-    ;; out of bounds: state unchanged
-    (is (= state (on-click state {:x 200 :y 80 :button :right})))))
+    ;; out of bounds: game unchanged, rejection recorded
+    (let [result (on-click state {:x 200 :y 80 :button :right})]
+      (is (= game (:game result)))
+      (is (= {:tile [8 3] :frames-remaining 30}
+             (get-in result [:ui :rejected-move]))))))
+
+(deftest rejected-move-records-feedback-without-changing-the-game
+  (let [game {:grid {:width 3 :height 1 :tiles {[1 0] :water}}
+              :units {1 {:id 1 :type :hunter :position [0 0] :path []}}}
+        state {:game game :ui {:selected 1 :paused? true}}
+        result (on-click state {:x 60 :y 10 :button :right})]
+    (is (= game (:game result)))
+    (is (= {:tile [2 0] :frames-remaining 30}
+           (get-in result [:ui :rejected-move])))))
 
 (deftest status-text-shows-food-day-and-season
   (is (= "food: 3 | day 26, autumn"

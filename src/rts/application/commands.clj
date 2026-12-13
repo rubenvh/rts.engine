@@ -49,8 +49,7 @@
                              (if (some? path) [{:type :unit-destination-calculated
                                                 :unit-id unit-id
                                                 :path (rest path)}]
-                                 {:error :unreachable}))
-                           ))
+                                 {:error :unreachable}))))
       :forage (or (require-unit units unit-id)
                   (cond (not= :forager (:type unit))
                         {:error :not-a-forager}

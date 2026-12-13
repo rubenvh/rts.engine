@@ -20,6 +20,12 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Feedback step complete: rejected right-click moves store
+`{:tile [x y] :frames-remaining 30}` at `[:ui :rejected-move]`, without changing
+the game state. `handle-move-error` uses the requested tile already known to the
+adapter; application errors need no UI-specific data. All 67 tests pass.
+Open follow-up: draw a red circle fading over 30 frames, including while paused.
+
 An alternative `maze-state` in `rts.domain.world` provides a 63-by-24 map for
 pathfinding experiments. Its unit starts at `[1 1]`; `[7 7]` is reachable only
 via a route of more than 200 positions. The sketch still uses `initial-state`.
