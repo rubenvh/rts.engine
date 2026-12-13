@@ -102,8 +102,8 @@
   (is (= [2 3] (pixel->tile [60 85]))))
 
 (deftest left-click-selects-and-deselects
-  (let [state {:game {:units {1 {:type :forager :position [2 3]}
-                              7 {:type :hunter :position [0 0]}}}
+  (let [state {:game {:units {1 {:id 1 :type :forager :position [2 3]}
+                              7 {:id 7 :type :hunter :position [0 0]}}}
                :ui {:frames-since-tick 0}}]
     ;; tile [2 3] spans pixels x 48-71, y 72-95
     (is (= 1 (get-in (on-click state {:x 50 :y 80 :button :left})

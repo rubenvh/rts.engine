@@ -20,6 +20,13 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+An alternative `maze-state` in `rts.domain.world` provides a 63-by-24 map for
+pathfinding experiments. Its unit starts at `[1 1]`; `[7 7]` is reachable only
+via a route of more than 200 positions. The sketch still uses `initial-state`.
+Rendering now shares displayed-position calculation between drawing and hit
+testing, with separate helpers for pixel selection and path drawing. Unit
+fixtures include IDs, matching spawned and initial units.
+
 Step 48 complete: left-click hit-tests each unit's displayed rectangular bounds,
 using the unit map key for selection. Tests cover selection mid-animation,
 clicking beyond its bounds, stationary selection, and deselection.

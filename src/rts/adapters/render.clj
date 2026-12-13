@@ -57,6 +57,23 @@
     (let [{:keys [from to]} animation]
       (blend from to progress))))
 
+(defn displayed-unit-position
+  "This function returns the actual display position of the given unit given the animations stored in the ui state"
+  [unit app-state]
+  (let [{:keys [frames-since-tick animations]} (:ui app-state)]
+    (display-position
+     unit
+     (get animations (:id unit))
+     (/ frames-since-tick frames-per-tick))))
+
+(defn unit-at-pixel [pixel app-state]
+  (let [[x y] pixel
+        units (get-in app-state [:game :units])
+        [_ unit] (first (filter (fn [[_ unit]]
+                                  (let [[tx ty] (tile->pixel (displayed-unit-position unit app-state))]
+                                    (and (>= x tx) (< x (+ tx tile-size))
+                                         (>= y ty) (< y (+ ty tile-size)))))  units))]
+    unit))
 
 (defn draw-bar [app-state]
   (let [ui-state (:ui app-state)
@@ -71,10 +88,8 @@
 (defn draw-on-tile [draw-fn x y]
   (draw-fn (* x tile-size) (* y tile-size) tile-size tile-size))
 
-(defn draw-unit [unit app-state]
-  (let [{:keys [frames-since-tick animations]} (:ui app-state)
-        [x y] (display-position unit (get animations (:id unit)) (/ frames-since-tick frames-per-tick))
-        selected? (= (:id unit) (get-in app-state [:ui :selected]))]
+(defn draw-path [unit selected? display-position]
+  (let [[x y] display-position]
     (when (and selected? (seq (:path unit)))
       (doseq [[[x1 y1] [x2 y2]] (partition 2 1 (cons [x y] (:path unit)))]
         (q/stroke 125 125 125)
@@ -89,7 +104,12 @@
                    (tile-center yn)
                    8 8)
         (q/ellipse-mode :corner))
-      (q/no-stroke))
+      (q/no-stroke))))
+
+(defn draw-unit [unit app-state]
+  (let [[x y] (displayed-unit-position unit app-state)
+        selected? (= (:id unit) (get-in app-state [:ui :selected]))]
+    (draw-path unit selected? [x y])
     (q/fill 189 88 184)
     (draw-on-tile q/ellipse x y)
     (when selected?
@@ -118,15 +138,8 @@
   (let [{:keys [x y button]} click-event
         tile (pixel->tile [x y])]
     (or (case button
-          :left (let [{:keys [frames-since-tick animations]} (:ui app-state)
-                      progress (/ frames-since-tick frames-per-tick)
-                      units (get-in app-state [:game :units])
-                      [unit-id _] (first (filter (fn [[unit-id unit]]
-                                                   (let [animation (get animations unit-id)
-                                                         [tx ty] (tile->pixel (display-position unit animation progress))]
-                                                     (and (>= x tx) (< x (+ tx tile-size))
-                                                          (>= y ty) (< y (+ ty tile-size)))))  units))]
-                  (assoc-in app-state [:ui :selected] unit-id))
+          :left (let [unit (unit-at-pixel [x y] app-state)]
+                  (assoc-in app-state [:ui :selected] (:id unit)))
           :right (when-let [selected (get-in app-state [:ui :selected])]
                    (let [result (handle (:game app-state) {:cmd :move-unit :unit-id selected :to tile})]
                      (when-not (:error result)
