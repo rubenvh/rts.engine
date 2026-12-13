@@ -20,6 +20,12 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Feedback timer complete: `advance-frame` decrements the UI rejection's
+`:frames-remaining` on every frame, paused or running, and removes
+`:rejected-move` when it reaches zero. Paused frames still leave game state and
+`:frames-since-tick` unchanged. All 68 tests / 168 assertions pass.
+The fading circle is a later step.
+
 Feedback step complete: rejected right-click moves store
 `{:tile [x y] :frames-remaining 30}` at `[:ui :rejected-move]`, without changing
 the game state. `handle-move-error` uses the requested tile already known to the

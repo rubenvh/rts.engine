@@ -79,6 +79,22 @@
     (is (= 1 (get-in after-tick [:game :time :tick])))
     (is (= 0 (get-in after-tick [:ui :frames-since-tick])))))
 
+(deftest rejected-move-expires-even-when-paused
+  (let [state {:game {:time {:tick 0}}
+               :ui {:paused? true
+                    :frames-since-tick 10
+                    :rejected-move {:tile [2 0] :frames-remaining 2}}}
+        paused-frame (advance-frame state)
+        expired (advance-frame paused-frame)
+        running-frame (advance-frame (assoc-in state [:ui :paused?] false))]
+    (is (= {:tile [2 0] :frames-remaining 1}
+           (get-in paused-frame [:ui :rejected-move])))
+    (is (= (:game state) (:game paused-frame)))
+    (is (= 10 (get-in paused-frame [:ui :frames-since-tick])))
+    (is (not (contains? (:ui expired) :rejected-move)))
+    (is (= 1 (get-in running-frame [:ui :rejected-move :frames-remaining])))
+    (is (= 11 (get-in running-frame [:ui :frames-since-tick])))))
+
 (deftest draws-selected-unit-at-its-animated-position
   (let [unit {:id 1 :position [3 3] :path []}
         app-state {:ui {:selected 1

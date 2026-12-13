@@ -168,14 +168,24 @@
           (update :events into (:events result))
           (assoc :game (:state result))))))
 
+(defn advance-feedback [app-state]
+  (if-let [rejected-move (get-in app-state [:ui :rejected-move])]
+    (let [remaining (dec (:frames-remaining rejected-move))]
+      (if (pos? remaining)
+        (assoc-in app-state [:ui :rejected-move :frames-remaining] remaining)
+        (update app-state :ui dissoc :rejected-move)))
+    app-state))
+
 (defn advance-frame [app-state]
-  (if  (get-in app-state [:ui :paused?])
-    app-state
-    (let [advanced-state (update-in app-state [:ui :frames-since-tick] #(mod (inc %) frames-per-tick))
-          frame (get-in advanced-state [:ui :frames-since-tick])]
-      (if (= frame 0)
-        (tick-game advanced-state)
-        advanced-state))))
+  (let [stepped-state (advance-feedback app-state)]
+    (if  (get-in stepped-state [:ui :paused?])
+      stepped-state
+      (let [ticked-state (update-in stepped-state [:ui :frames-since-tick] #(mod (inc %) frames-per-tick))
+            frame (get-in ticked-state [:ui :frames-since-tick])]
+        (if (= frame 0)
+          (tick-game ticked-state)
+          ticked-state)))))
+
 
 (defn -main [& _]
   (start-inspector)
