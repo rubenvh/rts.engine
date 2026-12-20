@@ -13,6 +13,8 @@
 (def tile-size 24)
 (def status-bar-height 20)
 (def frames-per-tick 30)
+(def rejected-move-frames 20)
+(def ellipse-size 8)
 
 (def palette {:grass {:spring [120 200 80]
                       :summer [90 160 60]
@@ -30,12 +32,18 @@
 (defn blend [values1 values2 ratio]
   (mapv (fn [a b] (+ a (* ratio (- b a)))) values1 values2))
 
+(defn fade [color1 color2 frames-remaining fade-size]
+  (let [ratio (/ frames-remaining fade-size)]
+    (blend color1 color2  ratio)))
+
 (defn terrain-color [terrain tick]
   (let [half-season-ago (mod (- tick (quot ticks-per-season 2)) ticks-per-year)
         season (season-of half-season-ago)
         next-season (season-of (+ ticks-per-season half-season-ago))
         terrain-set (terrain palette)]
-    (blend (season terrain-set) (next-season terrain-set) (season-progress half-season-ago))))
+    (blend (season terrain-set)
+           (next-season terrain-set)
+           (season-progress half-season-ago))))
 
 (defn status-text [state ui-state]
   (let [{:keys [resources]} state
@@ -102,9 +110,20 @@
         (q/ellipse-mode :center)
         (q/ellipse (tile-center xn)
                    (tile-center yn)
-                   8 8)
+                   ellipse-size ellipse-size)
         (q/ellipse-mode :corner))
       (q/no-stroke))))
+
+(defn draw-rejected-move [{:keys [tile frames-remaining]}]
+  (let [[xn yn] tile
+        [r g b a] (fade [255 0 0 0] [255 0 0 255] frames-remaining rejected-move-frames)]
+    (q/stroke r g b a)
+    (q/no-fill)
+    (q/stroke-weight 2)
+    (q/ellipse-mode :center)
+    (q/ellipse (tile-center xn) (tile-center yn) ellipse-size ellipse-size)
+    (q/ellipse-mode :corner)
+    (q/no-stroke)))
 
 (defn draw-unit [unit app-state]
   (let [[x y] (displayed-unit-position unit app-state)
@@ -114,7 +133,7 @@
     (draw-on-tile q/ellipse x y)
     (when selected?
       (q/no-fill)
-      (q/stroke 255 255 0)        ; yellow outline
+      (q/stroke 255 255 0)              ; yellow outline
       (q/stroke-weight 2)
       (draw-on-tile q/ellipse x y)
       (q/no-stroke))))
@@ -131,11 +150,13 @@
 
     (doseq [unit (vals units)]
       (draw-unit unit app-state))
+    (when-let [rejected-move (get-in app-state [:ui :rejected-move])]
+      (draw-rejected-move rejected-move))
     (draw-bar app-state)
     (update-inspector (:game app-state) (:events app-state))))
 
 (defn handle-move-error [tile app-state]
-  (assoc-in app-state [:ui :rejected-move] {:tile tile :frames-remaining 30}))
+  (assoc-in app-state [:ui :rejected-move] {:tile tile :frames-remaining rejected-move-frames}))
 
 (defn on-click [app-state click-event]
   (let [{:keys [x y button]} click-event
@@ -185,7 +206,6 @@
         (if (= frame 0)
           (tick-game ticked-state)
           ticked-state)))))
-
 
 (defn -main [& _]
   (start-inspector)

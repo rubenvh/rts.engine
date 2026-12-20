@@ -20,6 +20,13 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Rejected-move drawing complete: `draw-rejected-move` draws a red outline at the
+tile center, fading its alpha by blending `[255 0 0 0]` to `[255 0 0 255]` over
+`rejected-move-frames` (20, a named constant shared with `handle-move-error`).
+`draw-world` draws it when `[:ui :rejected-move]` is set. Tests reference the
+constant instead of a literal. All 69 tests / 173 assertions pass.
+Open follow-up: the `fade` helper may be inlined or renamed.
+
 Feedback timer complete: `advance-frame` decrements the UI rejection's
 `:frames-remaining` on every frame, paused or running, and removes
 `:rejected-move` when it reaches zero. Paused frames still leave game state and
@@ -143,6 +150,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 46: `advance-frame` tracks unpaused frames and ticks at the 30-frame boundary.
 - Step 47: `draw-unit` uses the UI animation and frame progress to draw interpolated positions.
 - Step 48: select units by hit-testing their interpolated UI positions.
+- Step 49: `draw-rejected-move` fades a red outline via alpha blending; named constants keep code and tests in sync.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -197,6 +205,9 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - `mod` wraps a frame counter at the tick boundary; keep the counter unchanged while paused.
 - Integer division with `/` produces an exact ratio for animation progress.
 - Half-open bounds (`start <= coordinate < end`) avoid including a neighboring tile's boundary.
+- Colour plus alpha is just a 4-vector; Quil's `stroke`/`fill` take alpha as the last argument.
+- Name shared magic numbers (`def`) and have tests reference them, so changing the value cannot silently break either side.
+- Destructure maps directly in the parameter list: `(defn f [{:keys [a b]}] ...)`.
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.

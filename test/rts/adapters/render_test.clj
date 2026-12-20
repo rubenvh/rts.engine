@@ -110,6 +110,23 @@
       (render/draw-unit unit app-state))
     (is (= [[5/2 3] [5/2 3]] @drawn-positions))))
 
+(deftest draws-rejected-move-with-fading-red-stroke
+  (let [strokes (atom [])
+        ellipses (atom [])]
+    (with-redefs [q/stroke (fn [& args] (swap! strokes conj args))
+                  q/stroke-weight (fn [& _])
+                  q/no-stroke (fn [])
+                  q/no-fill (fn [])
+                  q/ellipse-mode (fn [& _])
+                  q/ellipse (fn [& args] (swap! ellipses conj args))]
+      (render/draw-rejected-move {:tile [2 0] :frames-remaining render/rejected-move-frames})
+      (render/draw-rejected-move {:tile [2 0] :frames-remaining (/ render/rejected-move-frames 2)}))
+    (is (= [255 0 0] (take 3 (first @strokes))))
+    (is (= [255 0 0] (take 3 (second @strokes))))
+    (is (== 255 (nth (first @strokes) 3)))
+    (is (== 127.5 (nth (second @strokes) 3)))
+    (is (= [[60 12] [60 12]] (map #(take 2 %) @ellipses)))))
+
 (deftest converts-pixel-to-tile-coordinates
   ;; tile-size is 24: a tile spans pixels 0-23, 24-47, ...
   (is (= [0 0] (pixel->tile [0 0])))
@@ -163,7 +180,7 @@
     ;; out of bounds: game unchanged, rejection recorded
     (let [result (on-click state {:x 200 :y 80 :button :right})]
       (is (= game (:game result)))
-      (is (= {:tile [8 3] :frames-remaining 30}
+      (is (= {:tile [8 3] :frames-remaining render/rejected-move-frames}
              (get-in result [:ui :rejected-move]))))))
 
 (deftest rejected-move-records-feedback-without-changing-the-game
@@ -172,7 +189,7 @@
         state {:game game :ui {:selected 1 :paused? true}}
         result (on-click state {:x 60 :y 10 :button :right})]
     (is (= game (:game result)))
-    (is (= {:tile [2 0] :frames-remaining 30}
+    (is (= {:tile [2 0] :frames-remaining render/rejected-move-frames}
            (get-in result [:ui :rejected-move])))))
 
 (deftest status-text-shows-food-day-and-season
