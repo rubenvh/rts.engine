@@ -27,6 +27,12 @@
          (evolve {:resources {:food 4}}
                  {:type :food-gathered :amount 3}))))
 
+(deftest evolves-food-gathered-event-depletes-tile-stock
+  (is (= {:resources {:food 3}
+          :deposits {[2 3] {:food 1} [0 0] {:food 5}}}
+         (evolve {:deposits {[2 3] {:food 4} [0 0] {:food 5}}}
+                 {:type :food-gathered :amount 3 :position [2 3]}))))
+
 (deftest evolves-food-gathered-event-from-nothing
   (is (= {:resources {:food 3}}
          (evolve {}

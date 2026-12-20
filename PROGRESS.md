@@ -20,6 +20,21 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 50 complete: `:food-gathered` events may carry a `:position`; `evolve` then
+also lowers `[:deposits pos :food]` (tile stock) via `cond->` inside `->`, with
+`{:keys [position amount]}` destructuring. All 70 tests / 174 assertions pass.
+Design agreed (food-regeneration feature, see steps below):
+- Land holds `:deposits {[x y] {:food n}}` (kind-keyed, so wood/stone/clay join later);
+  `:resources` stays the clan stockpile. Initial stock is map data (future editor can
+  configure low-resource maps), not a hidden default in `parse-map`.
+- `decide` guards, `evolve` believes: events are truthful facts, so `decide` must
+  clamp a gather to what the tile holds (no zero-amount event for an empty tile).
+- Per-kind max stock and regeneration duration go in a properties table (data).
+Planned steps: 51 `decide` clamps gathers to tile stock and emits `:position`;
+52 exhausted tiles + different colour; 53 regeneration (configurable duration);
+54 foragers move on to the richest adjacent non-exhausted tile; 55 draw food dots by amount.
+Open question: regeneration clock — fold over recorded `:time-passed`, or its own event?
+
 Rejected-move drawing complete: `draw-rejected-move` draws a red outline at the
 tile center, fading its alpha by blending `[255 0 0 0]` to `[255 0 0 255]` over
 `rejected-move-frames` (20, a named constant shared with `handle-move-error`).
@@ -151,6 +166,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 47: `draw-unit` uses the UI animation and frame progress to draw interpolated positions.
 - Step 48: select units by hit-testing their interpolated UI positions.
 - Step 49: `draw-rejected-move` fades a red outline via alpha blending; named constants keep code and tests in sync.
+- Step 50: `evolve` depletes tile stock in `:deposits` when a gather event has a `:position`; `cond->` inside `->`.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -208,6 +224,9 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Colour plus alpha is just a 4-vector; Quil's `stroke`/`fill` take alpha as the last argument.
 - Name shared magic numbers (`def`) and have tests reference them, so changing the value cannot silently break either side.
 - Destructure maps directly in the parameter list: `(defn f [{:keys [a b]}] ...)`.
+- Separate layers per concern (terrain, deposits) vs. enriching one tile record: static and dynamic data evolve independently; sparse layers are cheap.
+- `decide` guards, `evolve` believes: an event is a fact, so it must never record something impossible.
+- `cond->` inside `->` makes one threaded step conditional (like a fluent `.When(cond, ...)`).
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.
