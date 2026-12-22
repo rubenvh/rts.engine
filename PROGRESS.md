@@ -20,6 +20,24 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 52 complete: state-level query `state/tile-info` returns `{:terrain t :deposits
+{kind {:amount n :max m}}}` for a position, `nil` outside the map. Kinds come from the
+terrain table (`terrain-deposits`), amounts from the `:deposits` layer with default 0, so
+an exhausted forest still reports its max. Also added unit tests for `fill-deposits` and
+`terrain-deposits`. All 77 tests / 193 assertions pass.
+Design agreed for the hover info (steps below): hovering a tile shows its info in the
+status bar, right-aligned; selection stays units-only. Store the hovered *position* in
+`[:ui :hovered]` (pure `on-hover` for `:mouse-moved`), format text in the render adapter
+(`tile-info` → e.g. "forest (37/50 food)", "grass"), nothing outside the map.
+Planned: 53 `on-hover` + `[:ui :hovered]`; 54 pure tile-info text formatter; 55 draw it
+right-aligned in the status bar; 56 fruit continuum — a forest tile shows more coloured
+fruit dots the fuller its deposit (stock / `:max`), none (plain green) when empty. Use
+a fixed ordered slot list per tile position and draw a prefix of it, so dots vanish one
+by one instead of rearranging (Voronoi would rearrange them; parked for world generation).
+Then regeneration using `:regrow-ticks`; foragers move on to the richest adjacent tile.
+Open question: regeneration clock — a missing/zero entry carries no start time, so
+either store exhaustion explicitly (e.g. an exhausted-at tick) or derive it from events.
+
 Step 51 complete: gathering respects tile stock. `economy/gather` folds the
 foragers with `reduce`, carrying the remaining deposits forward so foragers sharing
 a tile cannot take more than it holds; amounts are clamped with `min`, empty tiles
@@ -29,9 +47,12 @@ gather path). Terrain capacity is data: `terrain/properties` `:forest :deposits
 {:food {:max 50 :regrow-ticks 1000}}`; `world/fill-deposits` builds the sparse
 `:deposits` layer from it (empty entries filtered out) for `initial-state` and
 `maze-state`. All 70 tests / 175 assertions pass.
-Next: step 52 exhausted tiles (stock 0) drawn in a different colour; step 53
-regeneration using `:regrow-ticks`; 54 foragers move on to the richest adjacent
-tile; 55 draw food dots by amount.
+Next: step 52 fruit continuum — a forest tile shows more coloured fruit dots the
+fuller its deposit (stock / `:max`), none (plain green) when empty; no separate
+exhausted colour. Think about: where the ratio is computed (pure domain/adapter fn,
+testable without Quil), a deterministic dot layout derived from the tile position
+(no randomness while drawing), fruit count as a function of the ratio. Then 53
+regeneration using `:regrow-ticks`; 54 foragers move on to the richest adjacent tile.
 Open question: regeneration clock — a missing/zero entry carries no start time, so
 either store exhaustion explicitly (e.g. an exhausted-at tick) or derive it from events.
 
@@ -183,6 +204,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 49: `draw-rejected-move` fades a red outline via alpha blending; named constants keep code and tests in sync.
 - Step 50: `evolve` depletes tile stock in `:deposits` when a gather event has a `:position`; `cond->` inside `->`.
 - Step 51: `gather` clamps to tile stock with `reduce`-carried state; terrain capacity as data; `fill-deposits`; `:forage` removed.
+- Step 52: `tile-info` state query combines the terrain table (what could exist) with the deposits layer (how much exists now).
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -247,8 +269,14 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - `as->` takes its value first, so it fits inside `->`, never directly in `->>`; when a thread's shape diverges, name the value with `let`.
 - A sparse layer stays sparse: filter out empty results (`(seq ds)`) so "no entry" keeps its meaning.
 - Capacity and regeneration live as data in the terrain properties table; code reads them via lookup functions.
+- `for` returns a lazy sequence; wrap it in `into {}` to collect entries into a map (one-entry maps work too). Maps merge shallowly with `merge`; `merge-with merge` goes one level deeper.
+- Derive a view from the source-of-truth table (what could exist) with defaults for what the state does not record (how much exists now).
 
 ## Open questions / things to revisit
+- Randomized starting deposits (parked until world generation, roadmap item 6): `fill-deposits`
+  currently fills every deposit to `:max`. Decide what varies (amount, which tiles, richness
+  level), and how the seed flows in (explicit argument; pure generator vs `java.util.Random`);
+  it builds initial state, so the saved game stores either the deposits or the seed.
 - Consider whether unknown events should be ignored or reported as errors.
 - Camera/scrolling: UI-only state in the render adapter (`{:game ..., :camera ...}`),
   never in the domain — replay must not depend on viewpoint. Build it with world

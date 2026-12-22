@@ -1,6 +1,25 @@
 (ns rts.domain.state-test
   (:require [clojure.test :refer [deftest is]]
-            [rts.domain.state :refer [evolve unit-at]]))
+            [rts.domain.state :refer [evolve tile-info unit-at]]))
+
+(deftest tile-info-describes-terrain-and-deposits
+  (let [state {:grid {:width 6 :height 6
+                      :tiles {[2 3] :forest [4 4] :forest [1 1] :water}}
+               :deposits {[2 3] {:food 37}}}]
+    ;; a stocked forest: amount from the state, max from the terrain table
+    (is (= {:terrain :forest :deposits {:food {:amount 37 :max 50}}}
+           (tile-info state [2 3])))
+    ;; a forest with no deposit entry is exhausted: nothing to gather, same max
+    (is (= {:terrain :forest :deposits {:food {:amount 0 :max 50}}}
+           (tile-info state [4 4])))
+    ;; terrain that holds no deposits, and untiled positions default to grass
+    (is (= {:terrain :water :deposits {}} (tile-info state [1 1])))
+    (is (= {:terrain :grass :deposits {}} (tile-info state [0 0])))))
+
+(deftest tile-info-outside-the-map-is-nil
+  (let [state {:grid {:width 6 :height 6}}]
+    (is (nil? (tile-info state [6 0])))
+    (is (nil? (tile-info state [0 -1])))))
 
 (deftest evolves-unit-spawned-event
   (is (= {:units {1 {:id 1 :type :worker :position [2 3] :path []}}}

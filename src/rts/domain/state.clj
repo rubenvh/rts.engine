@@ -1,4 +1,7 @@
-(ns rts.domain.state)
+(ns rts.domain.state
+  (:require
+   [rts.domain.grid :refer [in-bounds? terrain-at]]
+   [rts.domain.terrain :refer [terrain-deposits]]))
 
 (defn evolve [state event]
   (case (:type event)
@@ -26,4 +29,12 @@
   (let [{:keys [units]} state]
     (first (some #(when (= pos (:position (second %))) %) units))))
 
-
+(defn tile-info [state pos]
+  (let [{:keys [grid]} state
+        {:keys [width height]} grid
+        terrain (terrain-at grid pos)
+        deposits (into {} (for [[kind {capacity :max}] (terrain-deposits terrain)]
+                            {kind {:max capacity :amount (get-in state [:deposits pos kind] 0)}}))]
+    (if (not (in-bounds? pos width height))
+      nil
+      {:terrain terrain :deposits deposits})))
