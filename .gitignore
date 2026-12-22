@@ -4,3 +4,7 @@
 .clj-kondo/.cache/
 .lsp/.cache/
 target/
+# Emacs autosave and lock files
+\#*\#
+.\#*
+*~

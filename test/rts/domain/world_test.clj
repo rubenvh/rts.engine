@@ -3,7 +3,7 @@
             [rts.domain.grid :refer [adjacent? terrain-at]]
             [rts.domain.pathfinding :refer [find-path]]
             [rts.domain.terrain :refer [passable?]]
-						[rts.domain.world :refer [initial-state maze-state]]))
+						[rts.domain.world :refer [fill-deposits initial-state maze-state]]))
 
 (deftest world-has-a-playable-map
 	(let [{:keys [grid units]} initial-state
@@ -13,6 +13,11 @@
 		(is (some #{:water} tiles))
 		(is (some #{:forest} tiles))
 		(is (some #(= :forager (:type %)) (vals units)))))
+
+(deftest fill-deposits-stocks-only-tiles-whose-terrain-holds-deposits
+  (let [state (fill-deposits {:grid {:width 4 :height 1
+                                     :tiles {[0 0] :forest [1 0] :grass [2 0] :water}}})]
+    (is (= {[0 0] {:food 50}} (:deposits state)))))
 
 (deftest maze-has-a-long-traversable-route
   (let [{:keys [grid units]} maze-state

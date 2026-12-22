@@ -1,12 +1,12 @@
 (ns rts.application.commands
   (:require
-   [rts.domain.economy :refer [food-consumption yields]]
+   [rts.domain.economy :refer [food-consumption gather]]
    [rts.domain.grid :refer [in-bounds? terrain-at]]
    [rts.domain.movement :refer [step-unit-on-path]]
    [rts.domain.pathfinding :refer [find-path]]
    [rts.domain.state :refer [evolve]]
    [rts.domain.terrain :refer [passable?]]
-   [rts.domain.time :refer [day-passed? season-of]]))
+   [rts.domain.time :refer [day-passed?]]))
 
 (defn require-unit [units unit-id]
   (when-not (contains? units unit-id)
@@ -19,13 +19,7 @@
     (case (:cmd command)
       :tick (let [tick (get-in state [:time :tick] 0)
                   movements (mapcat #(step-unit-on-path % grid) (vals units))
-                  gathered (->> (vals units)
-                                (filter #(and (= :forager (:type %))
-                                              (= :forest (terrain-at grid (:position %)))
-                                              (not (seq (:path %))) ; not moving
-                                              ))
-                                (map (fn [_] {:type :food-gathered :amount ((season-of tick) yields)}))
-                                (filter (comp pos? :amount)))
+                  gathered (gather state)
                   meals (when (and (day-passed? tick) (seq units))
                           [{:type :food-consumed :amount (food-consumption units)}])]
               (-> [{:type :time-passed}]
@@ -50,14 +44,6 @@
                                                 :unit-id unit-id
                                                 :path (rest path)}]
                                  {:error :unreachable}))))
-      :forage (or (require-unit units unit-id)
-                  (cond (not= :forager (:type unit))
-                        {:error :not-a-forager}
-                        (not= :forest (terrain-at grid (:position unit)))
-                        {:error :nothing-to-forage}
-                        :else
-                        [{:type :food-gathered
-                          :amount 1}]))
       {:error :unknown-command})))
 
 (defn handle [state command]

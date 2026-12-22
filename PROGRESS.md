@@ -20,6 +20,21 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 51 complete: gathering respects tile stock. `economy/gather` folds the
+foragers with `reduce`, carrying the remaining deposits forward so foragers sharing
+a tile cannot take more than it holds; amounts are clamped with `min`, empty tiles
+emit no event, and events carry `:position`. A tile with no `:deposits` entry means
+nothing to gather. The unused `:forage` command and its tests were removed (one
+gather path). Terrain capacity is data: `terrain/properties` `:forest :deposits
+{:food {:max 50 :regrow-ticks 1000}}`; `world/fill-deposits` builds the sparse
+`:deposits` layer from it (empty entries filtered out) for `initial-state` and
+`maze-state`. All 70 tests / 175 assertions pass.
+Next: step 52 exhausted tiles (stock 0) drawn in a different colour; step 53
+regeneration using `:regrow-ticks`; 54 foragers move on to the richest adjacent
+tile; 55 draw food dots by amount.
+Open question: regeneration clock — a missing/zero entry carries no start time, so
+either store exhaustion explicitly (e.g. an exhausted-at tick) or derive it from events.
+
 Step 50 complete: `:food-gathered` events may carry a `:position`; `evolve` then
 also lowers `[:deposits pos :food]` (tile stock) via `cond->` inside `->`, with
 `{:keys [position amount]}` destructuring. All 70 tests / 174 assertions pass.
@@ -167,6 +182,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Step 48: select units by hit-testing their interpolated UI positions.
 - Step 49: `draw-rejected-move` fades a red outline via alpha blending; named constants keep code and tests in sync.
 - Step 50: `evolve` depletes tile stock in `:deposits` when a gather event has a `:position`; `cond->` inside `->`.
+- Step 51: `gather` clamps to tile stock with `reduce`-carried state; terrain capacity as data; `fill-deposits`; `:forage` removed.
 
 ## Concepts learned
 - A Clojure CLI alias can run `clojure.test` with `clojure -X:test`.
@@ -227,6 +243,10 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Separate layers per concern (terrain, deposits) vs. enriching one tile record: static and dynamic data evolve independently; sparse layers are cheap.
 - `decide` guards, `evolve` believes: an event is a fact, so it must never record something impossible.
 - `cond->` inside `->` makes one threaded step conditional (like a fluent `.When(cond, ...)`).
+- `reduce` with a map accumulator carries several values forward (remaining stock + collected events); independent `map` steps cannot see earlier results.
+- `as->` takes its value first, so it fits inside `->`, never directly in `->>`; when a thread's shape diverges, name the value with `let`.
+- A sparse layer stays sparse: filter out empty results (`(seq ds)`) so "no entry" keeps its meaning.
+- Capacity and regeneration live as data in the terrain properties table; code reads them via lookup functions.
 
 ## Open questions / things to revisit
 - Consider whether unknown events should be ignored or reported as errors.
