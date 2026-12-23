@@ -2,7 +2,7 @@
   (:require [clojure.test :refer [deftest is]]
             [quil.core :as q]
             [rts.adapters.render :as render
-             :refer [advance-frame blend display-position on-click on-hover palette pixel->tile status-text terrain-color tick-game]]
+             :refer [advance-frame blend display-position on-click on-hover palette pixel->tile status-text terrain-color tick-game tile-info-text]]
             [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest terrain-colors-are-distinct-rgb-triples
@@ -192,6 +192,14 @@
     (is (= 1 (get-in hovered [:ui :selected])))
     ;; off the map: the last hovered tile stays
     (is (= [2 3] (get-in (on-hover hovered {:x 200 :y 80}) [:ui :hovered])))))
+
+(deftest tile-info-text-describes-the-tile
+  (is (= "grass" (tile-info-text {:terrain :grass :deposits {}})))
+  (is (= "forest (37/50 food)"
+         (tile-info-text {:terrain :forest :deposits {:food {:amount 37 :max 50}}})))
+  ;; an exhausted forest still shows its capacity
+  (is (= "forest (0/50 food)"
+         (tile-info-text {:terrain :forest :deposits {:food {:amount 0 :max 50}}}))))
 
 (deftest rejected-move-records-feedback-without-changing-the-game
   (let [game {:grid {:width 3 :height 1 :tiles {[1 0] :water}}

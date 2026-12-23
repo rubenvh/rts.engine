@@ -20,6 +20,12 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 54 complete: pure `render/tile-info-text` turns `state/tile-info` output into
+"forest (37/50 food)" / "grass" using `name`, `string/join` and a `for` over the
+deposits map (open to new kinds), with a small `deposit-text` helper. 79 tests / 199
+assertions pass.
+Next: 55 wire `:mouse-moved` to `on-hover` and draw the text right-aligned in the status bar.
+
 Step 53 complete: pure `render/on-hover` stores the hovered *position* in
 `[:ui :hovered]` (state holds facts; text is derived at render time). Off-map moves
 leave the last hovered tile; the bounds check uses `in-bounds?` with the grid's

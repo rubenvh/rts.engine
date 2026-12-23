@@ -1,5 +1,6 @@
 (ns rts.adapters.render
-  (:require [quil.core :as q]
+  (:require [clojure.string :as string]
+            [quil.core :as q]
             [quil.middleware :as m]
             [rts.adapters.animation :refer [unit-animations]]
             [rts.adapters.inspector :refer [start-inspector update-inspector]]
@@ -49,6 +50,15 @@
         tick (get-in state [:time :tick] 0)]
     (str "food: " (:food resources) " | day " (inc (day-of tick)) ", " (name (season-of tick))
          (when (:paused? ui-state) " [PAUSED]"))))
+
+(defn deposit-text [[kind {amount :amount capacity :max}]]
+  (str amount "/" capacity " " (name kind)))
+
+(defn tile-info-text [info]
+  (str (name (:terrain info))
+       (when (seq (:deposits info))
+         (format " (%s)"
+                 (string/join ", " (for [x (:deposits info)] (deposit-text x)))))))
 
 (defn pixel->tile [[x y]]
   [(quot x tile-size) (quot y tile-size)])
