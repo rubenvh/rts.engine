@@ -57,8 +57,7 @@
 (defn tile-info-text [info]
   (str (name (:terrain info))
        (when (seq (:deposits info))
-         (format " (%s)"
-                 (string/join ", " (for [x (:deposits info)] (deposit-text x)))))))
+         (format " (%s)" (string/join ", " (map deposit-text (:deposits info)))))))
 
 (defn pixel->tile [[x y]]
   [(quot x tile-size) (quot y tile-size)])
