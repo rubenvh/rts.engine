@@ -20,6 +20,12 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 55 complete: `:mouse-moved on-hover` wired; pure `hover-text` (nil until the mouse
+has moved) feeds `draw-bar`, which draws it right-aligned using `q/text-width`
+(guarded with `when`, since `text-width` of nil fails at startup). `draw-bar` computes
+`row`/`col1`/`col2` in a `let`. 80 tests / 202 assertions pass.
+Next: 56 fruit continuum — forest tiles show more fruit dots the fuller the deposit.
+
 Step 54 complete: pure `render/tile-info-text` turns `state/tile-info` output into
 "forest (37/50 food)" / "grass" using `name`, `string/join` and a `for` over the
 deposits map (open to new kinds), with a small `deposit-text` helper. 79 tests / 199

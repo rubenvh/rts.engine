@@ -6,6 +6,7 @@
             [rts.adapters.inspector :refer [start-inspector update-inspector]]
             [rts.application.commands :refer [handle]]
             [rts.domain.grid :refer [coords in-bounds? terrain-at]]
+            [rts.domain.state :refer [tile-info]]
             [rts.domain.time :refer [day-of season-of season-progress
                                      ticks-per-season ticks-per-year]]
             [rts.domain.world :refer [initial-state]]))
@@ -59,6 +60,10 @@
        (when (seq (:deposits info))
          (format " (%s)" (string/join ", " (map deposit-text (:deposits info)))))))
 
+(defn hover-text [game-state ui-state]
+  (when-let [hovered-tile (get ui-state :hovered)]
+    (tile-info-text (tile-info game-state hovered-tile))))
+
 (defn pixel->tile [[x y]]
   [(quot x tile-size) (quot y tile-size)])
 (defn tile->pixel [[x y]]
@@ -94,12 +99,16 @@
 (defn draw-bar [app-state]
   (let [ui-state (:ui app-state)
         game-state (:game app-state)
-        {:keys [grid]} game-state
-        {:keys [width height]} grid]
+        {:keys [width height]} (:grid game-state)
+        row (+ 15 (* height tile-size))
+        status (status-text game-state ui-state)
+        hover (hover-text game-state ui-state)
+        col1 10]
     (q/fill 0)
     (q/rect 0 (* height tile-size) (* width tile-size) status-bar-height)
     (q/fill 255)
-    (q/text (status-text game-state ui-state) 10 (+ 15 (* height tile-size)))))
+    (q/text status col1 row)
+    (when hover (q/text hover (- (* width tile-size) (+ col1 (q/text-width hover))) row))))
 
 (defn draw-on-tile [draw-fn x y]
   (draw-fn (* x tile-size) (* y tile-size) tile-size tile-size))
@@ -232,6 +241,7 @@
      :setup  (fn [] (setup) {:game initial-state :ui {:paused? false :frames-since-tick 0}})
      :update advance-frame
      :draw draw-world
+     :mouse-moved on-hover
      :mouse-pressed on-click
      :key-pressed (fn [state _]
                     (if (= (q/key-code) 32)  ; 32 is SPACE
