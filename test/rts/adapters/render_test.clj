@@ -2,7 +2,7 @@
   (:require [clojure.test :refer [deftest is]]
             [quil.core :as q]
             [rts.adapters.render :as render
-             :refer [advance-frame blend display-position on-click palette pixel->tile status-text terrain-color tick-game]]
+             :refer [advance-frame blend display-position on-click on-hover palette pixel->tile status-text terrain-color tick-game]]
             [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest terrain-colors-are-distinct-rgb-triples
@@ -182,6 +182,16 @@
       (is (= game (:game result)))
       (is (= {:tile [8 3] :frames-remaining render/rejected-move-frames}
              (get-in result [:ui :rejected-move]))))))
+
+(deftest hover-records-the-tile-under-the-mouse
+  (let [state {:game {:grid {:width 6 :height 6 :tiles {}}}
+               :ui {:selected 1}}
+        hovered (on-hover state {:x 50 :y 80})]
+    ;; tile [2 3] spans pixels x 48-71, y 72-95
+    (is (= [2 3] (get-in hovered [:ui :hovered])))
+    (is (= 1 (get-in hovered [:ui :selected])))
+    ;; off the map: the last hovered tile stays
+    (is (= [2 3] (get-in (on-hover hovered {:x 200 :y 80}) [:ui :hovered])))))
 
 (deftest rejected-move-records-feedback-without-changing-the-game
   (let [game {:grid {:width 3 :height 1 :tiles {[1 0] :water}}

@@ -20,6 +20,13 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 53 complete: pure `render/on-hover` stores the hovered *position* in
+`[:ui :hovered]` (state holds facts; text is derived at render time). Off-map moves
+leave the last hovered tile; the bounds check uses `in-bounds?` with the grid's
+width/height, applied with `cond->`. Not yet wired to Quil's `:mouse-moved`
+(do that next, with the text formatter). 78 tests / 196 assertions pass.
+Next: 54 pure tile-info text formatter + wire `:mouse-moved`; 55 draw it in the status bar.
+
 Step 52 complete: state-level query `state/tile-info` returns `{:terrain t :deposits
 {kind {:amount n :max m}}}` for a position, `nil` outside the map. Kinds come from the
 terrain table (`terrain-deposits`), amounts from the `:deposits` layer with default 0, so

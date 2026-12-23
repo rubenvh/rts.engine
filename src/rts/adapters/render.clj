@@ -4,8 +4,7 @@
             [rts.adapters.animation :refer [unit-animations]]
             [rts.adapters.inspector :refer [start-inspector update-inspector]]
             [rts.application.commands :refer [handle]]
-            [rts.domain.grid :refer [coords terrain-at]]
-            [rts.domain.state :refer [unit-at]]
+            [rts.domain.grid :refer [coords in-bounds? terrain-at]]
             [rts.domain.time :refer [day-of season-of season-progress
                                      ticks-per-season ticks-per-year]]
             [rts.domain.world :refer [initial-state]]))
@@ -157,6 +156,13 @@
 
 (defn handle-move-error [tile app-state]
   (assoc-in app-state [:ui :rejected-move] {:tile tile :frames-remaining rejected-move-frames}))
+
+(defn on-hover [app-state mouse-event]
+  (let [{:keys [x y]} mouse-event
+        {width :width height :height} (get-in app-state [:game :grid])
+        tile (pixel->tile [x y])]
+    (cond-> app-state
+      (in-bounds? tile width height) (assoc-in [:ui :hovered] tile))))
 
 (defn on-click [app-state click-event]
   (let [{:keys [x y button]} click-event

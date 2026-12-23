@@ -35,6 +35,5 @@
         terrain (terrain-at grid pos)
         deposits (into {} (for [[kind {capacity :max}] (terrain-deposits terrain)]
                             {kind {:max capacity :amount (get-in state [:deposits pos kind] 0)}}))]
-    (if (not (in-bounds? pos width height))
-      nil
+    (when (in-bounds? pos width height)
       {:terrain terrain :deposits deposits})))
