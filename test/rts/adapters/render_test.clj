@@ -2,7 +2,7 @@
   (:require [clojure.test :refer [deftest is]]
             [quil.core :as q]
             [rts.adapters.render :as render
-             :refer [advance-frame blend display-position fruit-count hover-text max-fruit on-click on-hover palette pixel->tile status-text terrain-color tick-game tile-info-text]]
+             :refer [advance-frame blend display-position fruit-count fruit-slots hover-text max-fruit on-click on-hover palette pixel->tile status-text terrain-color tick-game tile-info-text tile-size]]
             [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest terrain-colors-are-distinct-rgb-triples
@@ -214,6 +214,14 @@
   (is (= (/ max-fruit 2) (fruit-count 25 50)))
   ;; any stock at all shows at least one dot
   (is (= 1 (fruit-count 1 50))))
+
+(deftest fruit-slots-are-a-fixed-layout-per-tile
+  (let [slots (fruit-slots [3 4])]
+    (is (= max-fruit (count slots)))
+    (is (= slots (fruit-slots [3 4])))
+    (is (not= slots (fruit-slots [4 3])))
+    ;; offsets stay inside the tile
+    (is (every? (fn [[dx dy]] (and (< -1 dx tile-size) (< -1 dy tile-size))) slots))))
 
 (deftest rejected-move-records-feedback-without-changing-the-game
   (let [game {:grid {:width 3 :height 1 :tiles {[1 0] :water}}

@@ -54,6 +54,12 @@
       Math/ceil
       int))
 
+(defn fruit-slots [position]
+  (let [rnd  (java.util.Random. (hash position))]
+    (->>  (repeatedly (* 2 max-fruit) #(.nextInt rnd tile-size))
+          (partition 2)
+          (mapv vec))))
+
 (defn status-text [state ui-state]
   (let [{:keys [resources]} state
         tick (get-in state [:time :tick] 0)]

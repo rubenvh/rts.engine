@@ -20,6 +20,13 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 56b complete: pure `render/fruit-slots` builds a fixed layout of `max-fruit` pixel
+offsets `[dx dy]` per tile: a `java.util.Random` seeded with `(hash position)`, kept local,
+so the layout is deterministic and replayable (`->>` with `repeatedly`, `partition 2`,
+`mapv vec`). 82 tests / 210 assertions pass.
+Next: 56c draw a `take` of `fruit-count` slots as coloured dots on forest tiles in
+`draw-world` (dots vanish one by one, no rearranging). Maybe keep dots off the tile edge.
+
 Step 56a complete: pure `render/fruit-count` (`max-fruit` 20) turns a deposit ratio into a
 whole number of dots: `(-> (/ amount capacity) (* max-fruit) double Math/ceil int)`.
 `ceil` means any stock shows at least one dot (pinned by a `(fruit-count 1 50)` => 1 test).
@@ -298,6 +305,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - `for` returns a lazy sequence; wrap it in `into {}` to collect entries into a map (one-entry maps work too). Maps merge shallowly with `merge`; `merge-with merge` goes one level deeper.
 - Derive a view from the source-of-truth table (what could exist) with defaults for what the state does not record (how much exists now).
 - The ratio is the domain's truth; the dot count is a rendering decision. Rounding (`ceil` vs `int`) is a policy: pin it with a test. `->` with `double Math/ceil int` reads in order, unlike nested calls.
+- A seeded `java.util.Random` is a pure function of its seed: derive the seed from the position (`hash`, not `(* x y)`, which collides) for a layout that looks random but replays identically. Keep the mutable generator local; return an eager vector.
 
 ## Open questions / things to revisit
 - Randomized starting deposits (parked until world generation, roadmap item 6): `fill-deposits`
