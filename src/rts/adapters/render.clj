@@ -16,6 +16,7 @@
 (def frames-per-tick 30)
 (def rejected-move-frames 20)
 (def ellipse-size 8)
+(def max-fruit 20)
 
 (def palette {:grass {:spring [120 200 80]
                       :summer [90 160 60]
@@ -45,6 +46,13 @@
     (blend (season terrain-set)
            (next-season terrain-set)
            (season-progress half-season-ago))))
+
+(defn fruit-count [amount capacity]
+  (-> (/ amount capacity)
+      (* max-fruit)
+      double
+      Math/ceil
+      int))
 
 (defn status-text [state ui-state]
   (let [{:keys [resources]} state

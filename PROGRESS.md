@@ -20,6 +20,13 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 56a complete: pure `render/fruit-count` (`max-fruit` 20) turns a deposit ratio into a
+whole number of dots: `(-> (/ amount capacity) (* max-fruit) double Math/ceil int)`.
+`ceil` means any stock shows at least one dot (pinned by a `(fruit-count 1 50)` => 1 test).
+81 tests / 206 assertions pass.
+Next: 56b a fixed ordered slot list of dot offsets per tile position, draw a `take` of
+`fruit-count` slots on forest tiles (dots vanish one by one, no rearranging).
+
 Step 55 complete: `:mouse-moved on-hover` wired; pure `hover-text` (nil until the mouse
 has moved) feeds `draw-bar`, which draws it right-aligned using `q/text-width`
 (guarded with `when`, since `text-width` of nil fails at startup). `draw-bar` computes
@@ -290,6 +297,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Capacity and regeneration live as data in the terrain properties table; code reads them via lookup functions.
 - `for` returns a lazy sequence; wrap it in `into {}` to collect entries into a map (one-entry maps work too). Maps merge shallowly with `merge`; `merge-with merge` goes one level deeper.
 - Derive a view from the source-of-truth table (what could exist) with defaults for what the state does not record (how much exists now).
+- The ratio is the domain's truth; the dot count is a rendering decision. Rounding (`ceil` vs `int`) is a policy: pin it with a test. `->` with `double Math/ceil int` reads in order, unlike nested calls.
 
 ## Open questions / things to revisit
 - Randomized starting deposits (parked until world generation, roadmap item 6): `fill-deposits`
