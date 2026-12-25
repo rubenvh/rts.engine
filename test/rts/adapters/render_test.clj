@@ -211,7 +211,8 @@
 (deftest fruit-count-grows-with-the-deposit-ratio
   (is (= max-fruit (fruit-count 50 50)))
   (is (= 0 (fruit-count 0 50)))
-  (is (= (/ max-fruit 2) (fruit-count 25 50)))
+  ;; half full: about half the dots, whether max-fruit is odd or even
+  (is (<= (/ max-fruit 2) (fruit-count 25 50) (inc (/ max-fruit 2))))
   ;; any stock at all shows at least one dot
   (is (= 1 (fruit-count 1 50))))
 

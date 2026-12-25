@@ -20,6 +20,14 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 56c complete: `render/draw-fruit` draws `(take (fruit-count amount capacity)
+(fruit-slots tile))` as small red ellipses at `tile->pixel` + offset, called per tile from
+`draw-world`. Verified by eye: forest tiles show dots, empty tiles none. Test for
+`fruit-count` made resilient (range check instead of re-deriving `max-fruit / 2`).
+82 tests / 210 assertions pass.
+Next: 57 regeneration using `:regrow-ticks` (see open question on the regeneration clock);
+then foragers move on to the richest adjacent tile.
+
 Step 56b complete: pure `render/fruit-slots` builds a fixed layout of `max-fruit` pixel
 offsets `[dx dy]` per tile: a `java.util.Random` seeded with `(hash position)`, kept local,
 so the layout is deterministic and replayable (`->>` with `repeatedly`, `partition 2`,
@@ -306,6 +314,7 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - Derive a view from the source-of-truth table (what could exist) with defaults for what the state does not record (how much exists now).
 - The ratio is the domain's truth; the dot count is a rendering decision. Rounding (`ceil` vs `int`) is a policy: pin it with a test. `->` with `double Math/ceil int` reads in order, unlike nested calls.
 - A seeded `java.util.Random` is a pure function of its seed: derive the seed from the position (`hash`, not `(* x y)`, which collides) for a layout that looks random but replays identically. Keep the mutable generator local; return an eager vector.
+- Test the property, not the implementation's arithmetic: a range check (`(<= lo x hi)`) survives constant changes where `(= (/ max 2) ...)` broke for odd `max-fruit`. Drawing stays thin: a `draw-fruit` adapter over pure `fruit-count` and `fruit-slots`.
 
 ## Open questions / things to revisit
 - Randomized starting deposits (parked until world generation, roadmap item 6): `fill-deposits`

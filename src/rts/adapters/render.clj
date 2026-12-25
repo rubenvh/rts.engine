@@ -169,6 +169,13 @@
       (draw-on-tile q/ellipse x y)
       (q/no-stroke))))
 
+(defn draw-fruit [game-state tile]
+  (let [{capacity :max amount :amount} (get-in (tile-info game-state tile) [:deposits :food])
+        dots (when (and capacity amount) (take (fruit-count amount capacity) (fruit-slots tile)))
+        [px py] (tile->pixel tile)]
+    (q/fill 255 0 0)
+    (doseq [[dx dy] dots] (q/ellipse (+ px dx) (+ py dy) 2 2))))
+
 (defn draw-world [app-state]
   (let [game-state (:game app-state)
         {:keys [units grid]} game-state
@@ -176,8 +183,10 @@
     (doseq [[x y] (coords width height)
             :let [t (terrain-at grid [x y])
                   [r g b] (terrain-color t (get-in game-state [:time :tick] 0))]]
+
       (q/fill r g b)
-      (draw-on-tile q/rect x y))
+      (draw-on-tile q/rect x y)
+      (draw-fruit game-state [x y]))
 
     (doseq [unit (vals units)]
       (draw-unit unit app-state))
