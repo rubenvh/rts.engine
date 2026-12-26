@@ -2,10 +2,8 @@
 	(:require [clojure.test :refer [deftest is]]
 						[rts.domain.terrain :refer [move-cost passable? terrain-deposits]]))
 
-(deftest forest-declares-food-deposit-with-capacity-and-regrowth
-	(let [{:keys [max regrow-ticks]} (:food (terrain-deposits :forest))]
-		(is (pos? max))
-		(is (pos? regrow-ticks))))
+(deftest forest-declares-food-deposit-with-capacity
+	(is (pos? (get-in (terrain-deposits :forest) [:food :max]))))
 
 (deftest terrain-without-deposits-has-none
 	(is (nil? (terrain-deposits :grass)))

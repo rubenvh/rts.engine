@@ -37,7 +37,13 @@ Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, n
   forager takes; roughly 0.5/1/0.5/0 per tick over a year for one forager on one tile) so
   foragers prefer fatter tiles and move around when sharing a tile. Open: how to carry
   fractional extraction while keeping the clan's food whole.
-Next: 57b `:tick` emits regrowth, `evolve` applies it.
+Next: 57b-3 `decide` for `:tick` emits `:deposits-regrown`.
+Step 57b-2 complete: `growth-rates` has a kind level (`{:food {...}}`); `regrown` is
+`(regrown kind amount capacity season)` with `(get-in growth-rates [kind season] 0)`, so a
+kind without rates (e.g. stone) neither grows nor withers (0 = identity for addition).
+`:regrow-ticks` removed from the terrain table. Step 57b-1 complete: `evolve` applies
+`:deposits-regrown` with `(update :deposits (partial merge-with (partial merge-with +) changes))`.
+86 tests / 224 assertions pass.
 Design (2026-12-26): `:deposits-regrown` carries *deltas* `{:changes {pos {kind delta}}}`
 (deltas compose with `:food-gathered` computed from the same pre-tick state; absolute
 amounts would overwrite it). `evolve`: nested `merge-with` adding numbers. `decide` loops
