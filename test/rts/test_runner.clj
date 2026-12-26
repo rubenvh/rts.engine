@@ -8,6 +8,7 @@
             [rts.domain.time-test]
             [rts.domain.pathfinding-test]
             [rts.domain.movement-test]
+            [rts.domain.regrowth-test]
             [rts.domain.world-test]
             [rts.smoke-test]))
 

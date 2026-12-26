@@ -20,13 +20,39 @@ MVP item 3 stays a hand-placed test map.
 DESIGN.md now holds the design-driven roadmap; follow it for next steps.
 
 ## Current step
+Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, no clock.
+- Regrowth is a *rate*: a per-season table of fractions of `:max` per tick (so changing
+  `:max` needs no retuning). Spring > 0, summer faster, autumn 0 (halts), winter < 0:
+  the forest "dies" back linearly, quickly, and reaches exactly 0 (floor 0, cap `:max`).
+  This replaces the single `:regrow-ticks` idea; winter having no food is now a *result*.
+- Deposits are fractional; `tile-info-text` rounds; `fruit-count` already copes (`ceil`).
+- Regrowth is an *event* caused by `:tick` (not per-tile-per-tick spam if avoidable: consider
+  one `:deposits-regrown` event carrying `{pos amount}`), emitted only for tiles that change.
+- Foragers take whole units only: `(min yield (floor deposit))`, so the clan's food stays
+  an integer. Existing `yields` table stays for now.
+- Step order: 57a pure `regrowth/regrown` (amount capacity season -> amount; tests written,
+  stub in place); 57b `:tick` emits regrowth, `evolve` applies it (exact event-list
+  assertions in `commands_test.clj` will change); 57c whole-unit gathering + rounded text.
+- Step 58 (later): replace `yields` by proportional extraction (the more food, the more a
+  forager takes; roughly 0.5/1/0.5/0 per tick over a year for one forager on one tile) so
+  foragers prefer fatter tiles and move around when sharing a tile. Open: how to carry
+  fractional extraction while keeping the clan's food whole.
+Next: 57b `:tick` emits regrowth, `evolve` applies it.
+
+Step 57a complete: pure `regrowth/regrown` (amount capacity season -> amount) with a
+`growth-rates` table of fractions of capacity per tick: `{:spring 0.01 :summer 0.03
+:autumn 0.0 :winter -0.1}`, clamped to `[0, capacity]` via `-> ... (min capacity) (max 0)`.
+Tuned by simulation (full tile, one forager, capacity 50): empties in 99 ticks in spring,
+97 in summer, 50 in autumn (no regrowth), winter withers it in 10; regrows 0->full in
+100 ticks (spring) / 34 (summer). Retune after step 58 (proportional extraction).
+Tests pin only relations (`regrowth_test.clj`); runner lists test namespaces by hand.
+84 tests / 218 assertions pass.
+
 Step 56c complete: `render/draw-fruit` draws `(take (fruit-count amount capacity)
 (fruit-slots tile))` as small red ellipses at `tile->pixel` + offset, called per tile from
 `draw-world`. Verified by eye: forest tiles show dots, empty tiles none. Test for
 `fruit-count` made resilient (range check instead of re-deriving `max-fruit / 2`).
 82 tests / 210 assertions pass.
-Next: 57 regeneration using `:regrow-ticks` (see open question on the regeneration clock);
-then foragers move on to the richest adjacent tile.
 
 Step 56b complete: pure `render/fruit-slots` builds a fixed layout of `max-fruit` pixel
 offsets `[dx dy]` per tile: a `java.util.Random` seeded with `(hash position)`, kept local,
@@ -315,8 +341,10 @@ terrain-requires × traveler-capabilities (Someday); atmosphere layer parked.
 - The ratio is the domain's truth; the dot count is a rendering decision. Rounding (`ceil` vs `int`) is a policy: pin it with a test. `->` with `double Math/ceil int` reads in order, unlike nested calls.
 - A seeded `java.util.Random` is a pure function of its seed: derive the seed from the position (`hash`, not `(* x y)`, which collides) for a layout that looks random but replays identically. Keep the mutable generator local; return an eager vector.
 - Test the property, not the implementation's arithmetic: a range check (`(<= lo x hi)`) survives constant changes where `(= (/ max 2) ...)` broke for odd `max-fruit`. Drawing stays thin: a `draw-fruit` adapter over pure `fruit-count` and `fruit-slots`.
+- A rate is data: the model lives in a per-season table, the function is arithmetic plus clamping. Tune numbers by simulating the system, not by feel (regrowth above the forager's yield means a tile never empties). `=` compares type too (`(= 50 50.0)` is false); `==` compares numbers only.
 
 ## Open questions / things to revisit
+- (Resolved in step 57 design) Regeneration clock: none needed, regrowth is a seasonal rate.
 - Randomized starting deposits (parked until world generation, roadmap item 6): `fill-deposits`
   currently fills every deposit to `:max`. Decide what varies (amount, which tiles, richness
   level), and how the seed flows in (explicit argument; pure generator vs `java.util.Random`);
