@@ -7,6 +7,9 @@
   (case (:type event)
     :time-passed
     (update-in state [:time :tick] (fnil inc 0))
+    :deposits-regrown
+    (update state :deposits
+                  (partial merge-with (partial merge-with +) (:changes event)))
     :unit-spawned
     (assoc-in state [:units (:unit-id event)] {:id (:unit-id event) :type (:unit-type event) :position (:position event) :path []})
     :unit-destination-calculated

@@ -57,6 +57,16 @@
          (evolve {}
                  {:type :food-gathered :amount 3}))))
 
+(deftest evolves-deposits-regrown-event
+  (is (= {:deposits {[2 3] {:food 4.5} [0 0] {:food 5}}}
+         (evolve {:deposits {[2 3] {:food 4} [0 0] {:food 5}}}
+                 {:type :deposits-regrown :changes {[2 3] {:food 0.5}}})))
+  ;; an exhausted tile has no entry yet; it grows from nothing, and withering lowers a stock
+  (is (= {:deposits {[2 3] {:food 0.5} [0 0] {:food 3}}}
+         (evolve {:deposits {[0 0] {:food 5}}}
+                 {:type :deposits-regrown
+                  :changes {[2 3] {:food 0.5} [0 0] {:food -2}}}))))
+
 (deftest evolves-food-consumed-event
   (is (= {:resources {:food 4}}
          (evolve {:resources {:food 7}}

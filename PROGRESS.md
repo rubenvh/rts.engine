@@ -38,6 +38,19 @@ Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, n
   foragers prefer fatter tiles and move around when sharing a tile. Open: how to carry
   fractional extraction while keeping the clan's food whole.
 Next: 57b `:tick` emits regrowth, `evolve` applies it.
+Design (2026-12-26): `:deposits-regrown` carries *deltas* `{:changes {pos {kind delta}}}`
+(deltas compose with `:food-gathered` computed from the same pre-tick state; absolute
+amounts would overwrite it). `evolve`: nested `merge-with` adding numbers. `decide` loops
+over `(terrain-deposits t)` kinds, not the keys of `:deposits` (exhausted tiles have no
+entry), emits only changed tiles (filter with `==`, not `=`; `(= 50 50.0)` is false).
+57b-2: kind level in `growth-rates` and a `kind` argument for `regrown`; `:regrow-ticks`
+in the terrain table is obsolete.
+Deposit kinds, deferred until a second kind exists: rename `:food` -> `:fruit` (plus
+`:nuts`, `:mushrooms`, `:wood`, `:fish`, grain...), food becomes a derived category (the
+status bar sums food kinds; the clan stock is per kind), diversity of food kinds affects
+population health; touches `gather`, `evolve`, consumption, status bar. Do it as the step
+that introduces the second kind, after step 58. World generation (roadmap 6) decides which
+tiles carry which deposits and moves `:max` from per-terrain to per-tile deposit data.
 
 Step 57a complete: pure `regrowth/regrown` (amount capacity season -> amount) with a
 `growth-rates` table of fractions of capacity per tick: `{:spring 0.01 :summer 0.03
