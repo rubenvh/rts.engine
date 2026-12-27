@@ -37,13 +37,22 @@ Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, n
   forager takes; roughly 0.5/1/0.5/0 per tick over a year for one forager on one tile) so
   foragers prefer fatter tiles and move around when sharing a tile. Open: how to carry
   fractional extraction while keeping the clan's food whole.
-Next: 57b-3 `decide` for `:tick` emits `:deposits-regrown`.
+Next: 57b-4 wire `regrowth-events` into `decide`'s `:tick` branch (exact-event-list
+assertions in `commands_test` will change), then 57c whole-unit gathering.
+Step 57b-3 complete: `regrowth/regrowth-events` (pure, state -> `[]` or one
+`:deposits-regrown`). `tile-changes` returns `{pos {kind delta}}` or `nil` (merges all kinds
+of a tile, built with `for` + `:when` + `into {}`); `regrowth-events` collects with
+`(into {} (keep ...))`; missing `:time` defaults to tick 0 via `(get-in state [:time :tick] 0)`.
+Lessons: `keep` = map + drop nil; give a function one return shape so results compose;
+`map` over a map-entry walks its elements, destructure first; `(into {} pair)` treats the
+pair's elements as entries. `:max` renamed to `:capacity` everywhere (deposit data).
+93 tests / 233 assertions pass.
 Step 57b-2 complete: `growth-rates` has a kind level (`{:food {...}}`); `regrown` is
 `(regrown kind amount capacity season)` with `(get-in growth-rates [kind season] 0)`, so a
 kind without rates (e.g. stone) neither grows nor withers (0 = identity for addition).
 `:regrow-ticks` removed from the terrain table. Step 57b-1 complete: `evolve` applies
 `:deposits-regrown` with `(update :deposits (partial merge-with (partial merge-with +) changes))`.
-86 tests / 224 assertions pass.
+86 tests / 223 assertions pass.
 Design (2026-12-26): `:deposits-regrown` carries *deltas* `{:changes {pos {kind delta}}}`
 (deltas compose with `:food-gathered` computed from the same pre-tick state; absolute
 amounts would overwrite it). `evolve`: nested `merge-with` adding numbers. `decide` loops

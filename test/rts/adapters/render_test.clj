@@ -196,10 +196,10 @@
 (deftest tile-info-text-describes-the-tile
   (is (= "grass" (tile-info-text {:terrain :grass :deposits {}})))
   (is (= "forest (37/50 food)"
-         (tile-info-text {:terrain :forest :deposits {:food {:amount 37 :max 50}}})))
+         (tile-info-text {:terrain :forest :deposits {:food {:amount 37 :capacity 50}}})))
   ;; an exhausted forest still shows its capacity
   (is (= "forest (0/50 food)"
-         (tile-info-text {:terrain :forest :deposits {:food {:amount 0 :max 50}}}))))
+         (tile-info-text {:terrain :forest :deposits {:food {:amount 0 :capacity 50}}}))))
 
 (deftest hover-text-describes-the-hovered-tile
   (let [game {:grid {:width 2 :height 1 :tiles {[0 0] :grass [1 0] :forest}}

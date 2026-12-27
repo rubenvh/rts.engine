@@ -2,7 +2,7 @@
 
 (def properties {:grass {:move-cost 1}
                  :forest {:move-cost 3
-                          :deposits {:food {:max 50 }}}
+                          :deposits {:food {:capacity 50 }}}
                  :water {}})
 
 (defn move-cost [terrain]

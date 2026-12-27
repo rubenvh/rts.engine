@@ -66,7 +66,7 @@
     (str "food: " (:food resources) " | day " (inc (day-of tick)) ", " (name (season-of tick))
          (when (:paused? ui-state) " [PAUSED]"))))
 
-(defn deposit-text [[kind {amount :amount capacity :max}]]
+(defn deposit-text [[kind {amount :amount capacity :capacity}]]
   (str amount "/" capacity " " (name kind)))
 
 (defn tile-info-text [info]
@@ -170,7 +170,7 @@
       (q/no-stroke))))
 
 (defn draw-fruit [game-state tile]
-  (let [{capacity :max amount :amount} (get-in (tile-info game-state tile) [:deposits :food])
+  (let [{capacity :capacity amount :amount} (get-in (tile-info game-state tile) [:deposits :food])
         dots (when (and capacity amount) (take (fruit-count amount capacity) (fruit-slots tile)))
         [px py] (tile->pixel tile)]
     (q/fill 255 0 0)

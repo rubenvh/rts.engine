@@ -3,7 +3,7 @@
 						[rts.domain.terrain :refer [move-cost passable? terrain-deposits]]))
 
 (deftest forest-declares-food-deposit-with-capacity
-	(is (pos? (get-in (terrain-deposits :forest) [:food :max]))))
+	(is (pos? (get-in (terrain-deposits :forest) [:food :capacity]))))
 
 (deftest terrain-without-deposits-has-none
 	(is (nil? (terrain-deposits :grass)))

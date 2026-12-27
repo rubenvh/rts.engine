@@ -8,7 +8,7 @@
         (->> (get-in state [:grid :tiles])
              (map (fn [[pos v]]
                     [pos
-                     (into {} (map (fn [[kind x]] [kind (:max x)])) (terrain-deposits v))]))
+                     (into {} (map (fn [[kind x]] [kind (:capacity x)])) (terrain-deposits v))]))
              (filter (fn [[_ ds]] (seq ds)))
              (into {}))]
     (assoc state :deposits deposits)))

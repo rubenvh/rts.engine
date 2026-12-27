@@ -7,10 +7,10 @@
                       :tiles {[2 3] :forest [4 4] :forest [1 1] :water}}
                :deposits {[2 3] {:food 37}}}]
     ;; a stocked forest: amount from the state, max from the terrain table
-    (is (= {:terrain :forest :deposits {:food {:amount 37 :max 50}}}
+    (is (= {:terrain :forest :deposits {:food {:amount 37 :capacity 50}}}
            (tile-info state [2 3])))
     ;; a forest with no deposit entry is exhausted: nothing to gather, same max
-    (is (= {:terrain :forest :deposits {:food {:amount 0 :max 50}}}
+    (is (= {:terrain :forest :deposits {:food {:amount 0 :capacity 50}}}
            (tile-info state [4 4])))
     ;; terrain that holds no deposits, and untiled positions default to grass
     (is (= {:terrain :water :deposits {}} (tile-info state [1 1])))

@@ -1,6 +1,8 @@
 (ns rts.domain.regrowth-test
   (:require [clojure.test :refer [deftest is]]
-            [rts.domain.regrowth :refer [regrown]]))
+            [rts.domain.regrowth :as regrowth :refer [regrowth-events regrown]]
+            [rts.domain.terrain :as terrain]
+            [rts.domain.time :refer [ticks-per-season]]))
 
 (deftest regrowth-follows-the-seasons
   (let [after-one-tick (fn [season] (regrown :food 25 50 season))]
@@ -19,3 +21,47 @@
   ;; e.g. stone: no regrowth on a human timescale, and no withering either
   (doseq [season [:spring :summer :autumn :winter]]
     (is (== 25 (regrown :stone 25 50 season)))))
+
+(defn world [tick deposits]
+  {:grid {:width 3 :height 1 :tiles {[1 0] :forest [2 0] :forest}}
+   :time {:tick tick}
+   :deposits deposits})
+
+(deftest tick-regrows-a-partly-filled-forest-in-spring
+  (let [events (regrowth-events (world 0 {[1 0] {:food 25}}))
+        changes (:changes (first events))]
+    (is (= [:deposits-regrown] (map :type events)))
+    (is (pos? (get-in changes [[1 0] :food])))))
+
+(deftest exhausted-forest-without-an-entry-regrows-from-nothing
+  (let [changes (:changes (first (regrowth-events (world 0 {}))))]
+    (is (= #{[1 0] [2 0]} (set (keys changes))))))
+
+(deftest unchanged-tiles-are-left-out-of-the-event
+  (let [changes (:changes (first (regrowth-events (world 0 {[1 0] {:food 50}
+                                                             [2 0] {:food 10}}))))]
+    (is (= #{[2 0]} (set (keys changes))))))
+
+(deftest nothing-changing-raises-no-event
+  ;; full forests in spring, and nothing left to wither in winter
+  (is (empty? (regrowth-events (world 0 {[1 0] {:food 50} [2 0] {:food 50}}))))
+  (is (empty? (regrowth-events (world (* 3 ticks-per-season) {}))))
+  (is (empty? (regrowth-events {:grid {:width 1 :height 1} :time {:tick 0}}))))
+
+(deftest winter-withers-a-forest-to-exactly-zero
+  (let [changes (:changes (first (regrowth-events
+                                  (world (* 3 ticks-per-season) {[1 0] {:food 3}}))))]
+    (is (== -3 (get-in changes [[1 0] :food])))))
+
+(deftest a-state-without-time-starts-in-spring
+  (let [state (dissoc (world 0 {[1 0] {:food 25}}) :time)]
+    (is (pos? (get-in (first (regrowth-events state)) [:changes [1 0] :food])))))
+
+(deftest every-kind-on-a-tile-appears-in-the-event
+  ;; with-redefs temporarily swaps the vars, giving forests a second kind of deposit
+  (with-redefs [terrain/terrain-deposits
+                (fn [t] (when (= t :forest) {:food {:capacity 50} :nuts {:capacity 20}}))
+                regrowth/growth-rates
+                {:food {:spring 0.01} :nuts {:spring 0.01}}]
+    (let [changes (:changes (first (regrowth-events (world 0 {}))))]
+      (is (= #{:food :nuts} (set (keys (get changes [1 0]))))))))
