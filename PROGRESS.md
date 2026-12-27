@@ -37,8 +37,13 @@ Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, n
   forager takes; roughly 0.5/1/0.5/0 per tick over a year for one forager on one tile) so
   foragers prefer fatter tiles and move around when sharing a tile. Open: how to carry
   fractional extraction while keeping the clan's food whole.
-Next: 57b-4 wire `regrowth-events` into `decide`'s `:tick` branch (exact-event-list
-assertions in `commands_test` will change), then 57c whole-unit gathering.
+Next: 57c whole-unit gathering `(min yield (floor deposit))`; `tile-info-text` rounding. Observed
+in the game: a forager on a 0.5 tile stays at 0.5 (regrows 0.5, gathers 0.5 each tick) and the
+clan's food grows by fractions, hence 57c. Open: what should happen to the 0.5 over time?
+Step 57b-4 complete: `decide`'s `:tick` adds `(into regrown)` (`regrowth-events`) between
+movements and gathered; `world/initial-fill` (0.01) makes new worlds start almost empty in
+spring (named `def`, tests use `(* initial-fill 50)`). Gather-focused tests ignore regrowth with
+a `without-regrowth` helper instead of exact event lists. 94 tests / 235 assertions pass.
 Step 57b-3 complete: `regrowth/regrowth-events` (pure, state -> `[]` or one
 `:deposits-regrown`). `tile-changes` returns `{pos {kind delta}}` or `nil` (merges all kinds
 of a tile, built with `for` + `:when` + `into {}`); `regrowth-events` collects with

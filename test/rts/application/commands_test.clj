@@ -4,13 +4,17 @@
             [rts.domain.economy :refer [food-per-unit]]
             [rts.domain.time :refer [ticks-per-day ticks-per-season]]))
 
+(defn- without-regrowth [events]
+  (remove #(= :deposits-regrown (:type %)) events))
+
 (deftest handle-applies-decided-events
   (is (= {:state {:grid {:width 6 :height 6 :tiles {[2 3] :forest}}
                   :units {1 {:type :forager :position [2 3]}}
-                  :deposits {[2 3] {:food 4}}
+                  :deposits {[2 3] {:food 4.5}}
                   :time {:tick 1}
                   :resources {:food 1}}
           :events [{:type :time-passed}
+                   {:type :deposits-regrown :changes {[2 3] {:food 0.5}}}
                    {:type :food-gathered :amount 1 :position [2 3]}]}
          (handle {:grid {:width 6 :height 6 :tiles {[2 3] :forest}}
                   :units {1 {:type :forager :position [2 3]}}
@@ -74,12 +78,13 @@
 (deftest decides-tick-gathers-for-each-forager-on-forest
   (is (= [{:type :time-passed}
           {:type :food-gathered :amount 1 :position [2 3]}]
-         (decide {:grid {:width 6 :height 6 :tiles {[2 3] :forest [0 0] :forest}}
-                  :units {1 {:type :forager :position [2 3]}
-                          2 {:type :hunter :position [0 0]}
-                          3 {:type :forager :position [4 4]}}
-                  :deposits {[2 3] {:food 1}}}
-                 {:cmd :tick}))))
+         (without-regrowth
+          (decide {:grid {:width 6 :height 6 :tiles {[2 3] :forest [0 0] :forest}}
+                   :units {1 {:type :forager :position [2 3]}
+                           2 {:type :hunter :position [0 0]}
+                           3 {:type :forager :position [4 4]}}
+                   :deposits {[2 3] {:food 1}}}
+                  {:cmd :tick})))))
 
 (deftest tick-gather-is-limited-to-the-tile-stock
   (let [world (fn [stock] {:grid {:width 6 :height 6 :tiles {[2 3] :forest}}
@@ -89,10 +94,10 @@
 		;; mid-summer a forager would gather 2, but the tile holds only 1
     (is (= [{:type :time-passed}
             {:type :food-gathered :amount 1 :position [2 3]}]
-           (decide (world 1) {:cmd :tick})))
+           (without-regrowth (decide (world 1) {:cmd :tick}))))
 		;; an exhausted tile gives nothing, and "gathered 0" is not recorded
     (is (= [{:type :time-passed}]
-           (decide (world 0) {:cmd :tick})))))
+           (without-regrowth (decide (world 0) {:cmd :tick}))))))
 
 (deftest tick-foragers-sharing-a-tile-cannot-take-more-than-it-holds
   (let [state {:grid {:width 6 :height 6 :tiles {[2 3] :forest}}
@@ -121,10 +126,10 @@
         mid-winter (+ (* 3 ticks-per-season) (quot ticks-per-season 2))]
     (is (= [{:type :time-passed}
             {:type :food-gathered :amount 2 :position [2 3] }]
-           (decide (world mid-summer) {:cmd :tick})))
+           (without-regrowth (decide (world mid-summer) {:cmd :tick}))))
 		;; nothing grows in winter — and "gathered 0 food" is not a fact worth recording
     (is (= [{:type :time-passed}]
-           (decide (world mid-winter) {:cmd :tick})))))
+           (without-regrowth (decide (world mid-winter) {:cmd :tick}))))))
 
 (deftest tick-consumes-food-when-a-day-completes
   (let [world (fn [tick] {:grid {:width 6 :height 6}
@@ -160,3 +165,14 @@
     (is (some #(= :food-gathered (:type %)) events))
 		;; unit 2 is stationary and on forest, so it forages
     (is (not (some #(and (= :unit-moved (:type %)) (= 2 (:unit-id %))) events)))))
+
+(deftest tick-regrows-a-partly-filled-forest
+  (let [state {:grid {:width 2 :height 1 :tiles {[1 0] :forest}}
+               :units {}
+               :deposits {[1 0] {:food 10}}
+               :time {:tick 0}}]
+    (is (= [{:type :time-passed}
+            {:type :deposits-regrown :changes {[1 0] {:food 0.5}}}]
+           (decide state {:cmd :tick})))
+    (is (= {[1 0] {:food 10.5}}
+           (:deposits (:state (handle state {:cmd :tick})))))))

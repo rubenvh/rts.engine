@@ -4,6 +4,7 @@
    [rts.domain.grid :refer [in-bounds? terrain-at]]
    [rts.domain.movement :refer [step-unit-on-path]]
    [rts.domain.pathfinding :refer [find-path]]
+   [rts.domain.regrowth :refer [regrowth-events]]
    [rts.domain.state :refer [evolve]]
    [rts.domain.terrain :refer [passable?]]
    [rts.domain.time :refer [day-passed?]]))
@@ -20,10 +21,12 @@
       :tick (let [tick (get-in state [:time :tick] 0)
                   movements (mapcat #(step-unit-on-path % grid) (vals units))
                   gathered (gather state)
+                  regrown (regrowth-events state)
                   meals (when (and (day-passed? tick) (seq units))
                           [{:type :food-consumed :amount (food-consumption units)}])]
               (-> [{:type :time-passed}]
                   (into movements)
+                  (into regrown)
                   (into gathered)
                   (into meals)))
       :spawn-unit (cond (contains? units unit-id)
