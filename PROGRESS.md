@@ -39,9 +39,14 @@ Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, n
   fractional extraction while keeping the clan's food whole.
 Decision (2026-12-27): stay with floats (no fixed-point ints / ratios) until a float bug shows up.
 Wanted: a forager can clear a tile completely; later maybe forest -> grass (`:terrain-changed`).
-Next: retune the economy (2 foragers eat ~100 food per season; simulated: with `initial-fill` 0.01
-and logistic growth they never get ahead of their meals, even with 100 starting food): starting
-food stock, `initial-fill`, `growth-rates`. Then: per-tile "empty for N ticks" counter in state
+Next (tomorrow): depletion reaction for foragers, designed by the learner first: what should a forager
+consider when looking for a better tile? Facts in (state/events), commands out (`:move-unit`), kept
+outside `decide` like an AI player. Finding (2026-12-29): the economy is not the only blocker;
+foragers never move (forager 1 spawns on a tile without terrain/deposits, forager 2 on a 0.5 forest
+tile), while the 263 forest tiles hold ~13100 food by tick 200 and winter wipes it by tick 400.
+Retune (starting stock, `initial-fill`, `growth-rates`) only after foragers move.
+Seed in `regrown` raised to 0.1; the snap branch now uses `(- capacity amount)` as delta.
+Then: per-tile "empty for N ticks" counter in state
 (`decide` emits `:terrain-changed` forest -> grass), a depletion reaction for foragers (facts in,
 commands out, like an AI player), step 58 proportional extraction.
 Step 58a complete: `regrown` is logistic for positive rates, `delta = 4r * a * (1 - a/capacity)`

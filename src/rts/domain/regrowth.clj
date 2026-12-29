@@ -8,16 +8,16 @@
 
 (defn regrown [kind amount capacity season]
   (let [r (get-in growth-rates [kind season] 0)
-        a (max amount 0.01)
+        a (max amount 0.1)
         fraction (/ a capacity)
         delta (cond (neg? r)          ; linear withering
                     (* r capacity)
                     (zero? r)         ; zero
                     r
                     (< fraction 0.99) ; logistic growth                    
-                    (-> r (* 4) (* a) (* (- 1 (/ a capacity))))
+                    (-> r (* 4) (* a) (* (- 1 fraction)))
                     :else             ; snap to capacity
-                    capacity)]
+                    (- capacity amount))]
     (-> delta
         (+ amount)
         (min capacity)
