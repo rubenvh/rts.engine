@@ -7,9 +7,18 @@
 (def growth-rates {:food {:spring 0.01 :summer 0.03 :autumn 0.0 :winter -0.1}})
 
 (defn regrown [kind amount capacity season]
-  (let [rate (get-in growth-rates [kind season] 0)]
-    (-> rate
-        (* capacity)
+  (let [r (get-in growth-rates [kind season] 0)
+        a (max amount 0.01)
+        fraction (/ a capacity)
+        delta (cond (neg? r)          ; linear withering
+                    (* r capacity)
+                    (zero? r)         ; zero
+                    r
+                    (< fraction 0.99) ; logistic growth                    
+                    (-> r (* 4) (* a) (* (- 1 (/ a capacity))))
+                    :else             ; snap to capacity
+                    capacity)]
+    (-> delta
         (+ amount)
         (min capacity)
         (max 0))))

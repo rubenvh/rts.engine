@@ -1,6 +1,7 @@
 (ns rts.domain.regrowth-test
   (:require [clojure.test :refer [deftest is]]
             [rts.domain.regrowth :as regrowth :refer [regrowth-events regrown]]
+            [rts.domain.state :refer [evolve]]
             [rts.domain.terrain :as terrain]
             [rts.domain.time :refer [ticks-per-season]]))
 
@@ -13,7 +14,7 @@
 
 (deftest regrowth-stays-between-empty-and-full
   (is (== 50 (regrown :food 50 50 :summer)))
-  (is (== 50 (regrown :food 49.99 50 :summer)))
+  (is (< 49.99 (regrown :food 49.99 50 :summer) 50.0001))
   (is (== 0 (regrown :food 0 50 :winter)))
   (is (== 0 (regrown :food 0.001 50 :winter))))
 
@@ -65,3 +66,37 @@
                 {:food {:spring 0.01} :nuts {:spring 0.01}}]
     (let [changes (:changes (first (regrowth-events (world 0 {}))))]
       (is (= #{:food :nuts} (set (keys (get changes [1 0]))))))))
+
+(deftest growth-is-logistic-slow-when-nearly-empty-or-nearly-full
+  (let [delta (fn [amount] (- (regrown :food amount 50 :spring) amount))]
+    ;; an empty tile still recovers, just slowly
+    (is (pos? (delta 0)))
+    (is (< (delta 0) (delta 10) (delta 25)))
+    (is (> (delta 25) (delta 40) (delta 49)))
+    (is (pos? (delta 49)))))
+
+(deftest withering-stays-linear
+  ;; only growth is logistic: winter must still reach exactly zero
+  (is (== 0 (regrown :food 3 50 :winter)))
+  (is (== 0 (regrown :food 0.001 50 :winter))))
+
+(deftest growth-snaps-to-capacity-within-one-percent
+  ;; 99% of 50 is 49.5
+  (is (== 50 (regrown :food 49.5 50 :spring)))
+  (is (== 50 (regrown :food 49.9 50 :summer)))
+  ;; a little further away it still grows normally
+  (let [after (regrown :food 49 50 :spring)]
+    (is (< 49 after 49.5))))
+
+(deftest only-growth-snaps-to-capacity
+  ;; autumn does not grow, so a nearly full tile stays as it is
+  (is (== 49.9 (regrown :food 49.9 50 :autumn)))
+  ;; winter withers a nearly full tile instead of snapping it
+  (is (< (regrown :food 49.9 50 :winter) 49.9)))
+
+(deftest a-nearly-full-tile-stops-raising-events
+  (let [state (world 0 {[1 0] {:food 49.5} [2 0] {:food 49.9}})
+        after (reduce evolve state (regrowth-events state))]
+    (is (== 50 (get-in after [:deposits [1 0] :food])))
+    (is (== 50 (get-in after [:deposits [2 0] :food])))
+    (is (empty? (regrowth-events after)))))

@@ -39,7 +39,20 @@ Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, n
   fractional extraction while keeping the clan's food whole.
 Decision (2026-12-27): stay with floats (no fixed-point ints / ratios) until a float bug shows up.
 Wanted: a forager can clear a tile completely; later maybe forest -> grass (`:terrain-changed`).
-Next: step 58 proportional extraction (replace the `yields` table; retune `growth-rates`).
+Next: retune the economy (2 foragers eat ~100 food per season; simulated: with `initial-fill` 0.01
+and logistic growth they never get ahead of their meals, even with 100 starting food): starting
+food stock, `initial-fill`, `growth-rates`. Then: per-tile "empty for N ticks" counter in state
+(`decide` emits `:terrain-changed` forest -> grass), a depletion reaction for foragers (facts in,
+commands out, like an AI player), step 58 proportional extraction.
+Step 58a complete: `regrown` is logistic for positive rates, `delta = 4r * a * (1 - a/capacity)`
+with `a = (max amount 0.01)` as the seed (so an empty tile recovers slowly), linear for negative
+rates (winter still reaches exactly 0), zero for autumn. Above 99% of capacity growth snaps to
+capacity, so nearly full tiles stop raising events (growth only: autumn and winter don't snap).
+Peak speed `4r * K/4 = r*K` keeps the meaning of the rates table. Tests pin the *shape*
+(slow at both ends, fastest in the middle), not numbers. 100 tests / 254 assertions pass.
+Design (2026-12-29): forest recovers slowly from near-empty, and after N ticks empty/low becomes
+grass (counter per position in state, decided in `decide`); foragers reacting to depletion is a
+separate function (events in, commands out) rather than logic inside `decide`.
 Step 57c complete (design settled 2026-12-27): food is fractional everywhere. A forager clears a
 tile completely (`(min yield deposit)`), the clan's stock may be fractional, and a meal larger
 than the stock eats it all (`max 0`); a later `:malnourished` event can make the shortfall

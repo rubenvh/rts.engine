@@ -8,17 +8,17 @@
   (remove #(= :deposits-regrown (:type %)) events))
 
 (deftest handle-applies-decided-events
+  ;; a full forest does not regrow, so only the gathering shows up
   (is (= {:state {:grid {:width 6 :height 6 :tiles {[2 3] :forest}}
                   :units {1 {:type :forager :position [2 3]}}
-                  :deposits {[2 3] {:food 4.5}}
+                  :deposits {[2 3] {:food 49}}
                   :time {:tick 1}
                   :resources {:food 1}}
           :events [{:type :time-passed}
-                   {:type :deposits-regrown :changes {[2 3] {:food 0.5}}}
                    {:type :food-gathered :amount 1 :position [2 3]}]}
          (handle {:grid {:width 6 :height 6 :tiles {[2 3] :forest}}
                   :units {1 {:type :forager :position [2 3]}}
-                  :deposits {[2 3] {:food 5}}}
+                  :deposits {[2 3] {:food 50}}}
                  {:cmd :tick}))))
 
 (deftest handle-passes-errors-through
@@ -171,8 +171,7 @@
                :units {}
                :deposits {[1 0] {:food 10}}
                :time {:tick 0}}]
-    (is (= [{:type :time-passed}
-            {:type :deposits-regrown :changes {[1 0] {:food 0.5}}}]
-           (decide state {:cmd :tick})))
-    (is (= {[1 0] {:food 10.5}}
-           (:deposits (:state (handle state {:cmd :tick})))))))
+    (is (= [:time-passed :deposits-regrown]
+           (map :type (decide state {:cmd :tick}))))
+    (is (pos? (get-in (second (decide state {:cmd :tick})) [:changes [1 0] :food])))
+    (is (< 10 (get-in (:state (handle state {:cmd :tick})) [:deposits [1 0] :food])))))
