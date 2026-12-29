@@ -238,3 +238,14 @@
          (status-text {:resources {:food 3} :time {:tick 250}} {:paused? false})))
   (is (= "food: 0 | day 801, spring"
          (status-text {:resources {:food 0} :time {:tick 8000}} {:paused? false}))))
+
+(deftest fractional-amounts-are-shown-with-at-most-one-decimal
+  (is (= "forest (0.5/50 food)"
+         (tile-info-text {:terrain :forest :deposits {:food {:amount 0.5 :capacity 50}}})))
+  ;; float noise is rounded away, whole numbers stay whole
+  (is (= "forest (0.3/50 food)"
+         (tile-info-text {:terrain :forest :deposits {:food {:amount (+ 0.1 0.2) :capacity 50}}})))
+  (is (= "forest (37/50 food)"
+         (tile-info-text {:terrain :forest :deposits {:food {:amount 37.0 :capacity 50}}})))
+  (is (= "food: 4.5 | day 1, spring"
+         (status-text {:resources {:food 4.5} :time {:tick 0}} {:paused? false}))))

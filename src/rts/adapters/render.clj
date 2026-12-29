@@ -60,14 +60,21 @@
           (partition 2)
           (mapv vec))))
 
+(defn format-number [n]
+  (cond
+    (not n)               "0"
+    (== n (Math/floor n)) (str (int n))
+    :else                 (-> n (* 10) Math/round (/ 10.0))))
+
 (defn status-text [state ui-state]
   (let [{:keys [resources]} state
-        tick (get-in state [:time :tick] 0)]
-    (str "food: " (:food resources) " | day " (inc (day-of tick)) ", " (name (season-of tick))
+        tick (get-in state [:time :tick] 0)
+        food (-> resources :food format-number)]
+    (str "food: " food " | day " (inc (day-of tick)) ", " (name (season-of tick))
          (when (:paused? ui-state) " [PAUSED]"))))
 
 (defn deposit-text [[kind {amount :amount capacity :capacity}]]
-  (str amount "/" capacity " " (name kind)))
+  (str (format-number amount) "/" capacity " " (name kind)))
 
 (defn tile-info-text [info]
   (str (name (:terrain info))

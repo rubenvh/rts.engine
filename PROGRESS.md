@@ -37,9 +37,18 @@ Step 57 in progress (design agreed 2026-12-26): seasonal regrowth, continuous, n
   forager takes; roughly 0.5/1/0.5/0 per tick over a year for one forager on one tile) so
   foragers prefer fatter tiles and move around when sharing a tile. Open: how to carry
   fractional extraction while keeping the clan's food whole.
-Next: 57c whole-unit gathering `(min yield (floor deposit))`; `tile-info-text` rounding. Observed
-in the game: a forager on a 0.5 tile stays at 0.5 (regrows 0.5, gathers 0.5 each tick) and the
-clan's food grows by fractions, hence 57c. Open: what should happen to the 0.5 over time?
+Decision (2026-12-27): stay with floats (no fixed-point ints / ratios) until a float bug shows up.
+Wanted: a forager can clear a tile completely; later maybe forest -> grass (`:terrain-changed`).
+Next: step 58 proportional extraction (replace the `yields` table; retune `growth-rates`).
+Step 57c complete (design settled 2026-12-27): food is fractional everywhere. A forager clears a
+tile completely (`(min yield deposit)`), the clan's stock may be fractional, and a meal larger
+than the stock eats it all (`max 0`); a later `:malnourished` event can make the shortfall
+matter for health. So no flooring: only display changed. `render/format-number` (nil -> "0",
+whole -> no decimals, else one decimal via `Math/round`, locale-free; `format "%.1f"` gave
+"0,5" under a comma locale) is used by `status-text` and `deposit-text`.
+Observed in the game: a forager on a 0.5 tile stays at 0.5 (regrows 0.5, gathers 0.5 per tick).
+Wanted later: forest -> grass (`:terrain-changed`) when a tile is overharvested.
+95 tests / 239 assertions pass.
 Step 57b-4 complete: `decide`'s `:tick` adds `(into regrown)` (`regrowth-events`) between
 movements and gathered; `world/initial-fill` (0.01) makes new worlds start almost empty in
 spring (named `def`, tests use `(* initial-fill 50)`). Gather-focused tests ignore regrowth with
